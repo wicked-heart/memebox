@@ -1,0 +1,1559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MemeBox — Mobile App Simulator</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #131722;
+      --card: #1b2234;
+      --card-hover: #242c42;
+      --border: #273148;
+      --primary: #8b5cf6;
+      --primary-glow: #a78bfa;
+      --secondary: #ff5e3a;
+      --cyan: #00f5d4;
+      --amber: #fbbf24;
+      --pink: #ec4899;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      background: #06080d;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .header-bar {
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .header-bar h1 {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .badge {
+      background: rgba(139, 92, 246, 0.2);
+      color: var(--primary-glow);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-top: 4px;
+    }
+
+    /* Mobile Device Frame */
+    .device-wrapper {
+      position: relative;
+      width: 390px;
+      height: 800px;
+      background: var(--bg);
+      border-radius: 46px;
+      box-shadow: 0 25px 60px -12px rgba(0, 0, 0, 0.8),
+                  0 0 0 10px #1e2230,
+                  0 0 0 12px #2d3348,
+                  0 0 40px rgba(139, 92, 246, 0.15);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      height: 44px;
+      padding: 12px 24px 0 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      z-index: 40;
+      background: var(--bg);
+    }
+    .dynamic-island {
+      width: 90px;
+      height: 24px;
+      background: #000;
+      border-radius: 12px;
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+    }
+
+    /* Screen Container */
+    .screen-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 120px;
+      position: relative;
+    }
+    .screen-content::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* Top App Bar */
+    .app-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+    }
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+    }
+    .logo-text {
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+    }
+    .logo-text span {
+      color: var(--primary);
+    }
+    .bar-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .round-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .round-btn:hover {
+      background: var(--card-hover);
+      border-color: var(--primary);
+    }
+
+    /* Greeting */
+    .greeting-box {
+      padding: 6px 20px 14px 20px;
+    }
+    .greeting-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .greeting-sub {
+      font-size: 12px;
+      color: var(--text-dim);
+      margin-top: 3px;
+    }
+
+    /* Hero Carousel */
+    .featured-scroll {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 0 20px 8px 20px;
+    }
+    .featured-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .featured-card {
+      flex: 0 0 260px;
+      height: 150px;
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      transition: transform 0.2s;
+    }
+    .featured-card:hover {
+      transform: translateY(-2px);
+    }
+    .card-watermark {
+      position: absolute;
+      right: 10px;
+      bottom: 6px;
+      font-size: 64px;
+      opacity: 0.85;
+      pointer-events: none;
+    }
+    .featured-tag {
+      background: rgba(0, 0, 0, 0.35);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      width: fit-content;
+      color: #fff;
+    }
+    .featured-name {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 6px;
+      line-height: 1.2;
+    }
+    .play-mix-pill {
+      background: #fff;
+      color: #000;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      width: fit-content;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Section Header */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px 10px 20px;
+    }
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+    .section-action {
+      font-size: 12px;
+      color: var(--primary-glow);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Category Chips */
+    .chips-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 20px;
+    }
+    .chips-row::-webkit-scrollbar {
+      display: none;
+    }
+    .chip {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .chip.active, .chip:hover {
+      border-color: var(--primary);
+      background: rgba(139, 92, 246, 0.15);
+      color: #fff;
+    }
+
+    /* Track List Item */
+    .track-row {
+      display: flex;
+      align-items: center;
+      padding: 10px 18px;
+      margin: 0 8px 4px 8px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .track-row:hover {
+      background: var(--card-hover);
+    }
+    .track-row.active {
+      background: rgba(139, 92, 246, 0.18);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+    }
+    .track-rank {
+      width: 24px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-dim);
+    }
+    .track-rank.top {
+      color: var(--secondary);
+    }
+    .track-art {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-right: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      flex-shrink: 0;
+    }
+    .track-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .track-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-row.active .track-title {
+      color: var(--primary-glow);
+    }
+    .track-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .viral-badge {
+      background: rgba(255, 94, 58, 0.2);
+      color: var(--secondary);
+      border-radius: 4px;
+      padding: 1px 4px;
+      font-size: 9px;
+      font-weight: 800;
+    }
+    .track-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .icon-btn {
+      background: none;
+      border: none;
+      color: var(--text-dim);
+      font-size: 16px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      transition: all 0.15s;
+    }
+    .icon-btn:hover {
+      color: var(--text);
+    }
+    .icon-btn.liked {
+      color: var(--secondary);
+    }
+
+    /* Curated Collections Horizontal Cards */
+    .collections-row {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 0 20px;
+    }
+    .collections-row::-webkit-scrollbar {
+      display: none;
+    }
+    .col-card {
+      flex: 0 0 140px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .col-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+    .col-art {
+      width: 100%;
+      height: 110px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 42px;
+      position: relative;
+    }
+    .col-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .col-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Category Cards Grid (Explore Screen) */
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 0 18px;
+    }
+    .cat-card {
+      height: 92px;
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .cat-card .emoji {
+      position: absolute;
+      right: 10px;
+      top: 10px;
+      font-size: 26px;
+    }
+    .cat-name {
+      font-size: 14px;
+      font-weight: 800;
+      color: #fff;
+    }
+    .cat-count {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    /* Search Bar Component */
+    .search-box-wrap {
+      padding: 10px 20px;
+    }
+    .search-input-box {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text);
+    }
+    .search-input-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 14px;
+      width: 100%;
+    }
+    .search-input-box input::placeholder {
+      color: var(--text-dim);
+    }
+
+    /* Floating Mini Player */
+    .mini-player {
+      position: absolute;
+      bottom: 68px;
+      left: 12px;
+      right: 12px;
+      height: 56px;
+      background: rgba(27, 34, 52, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+      z-index: 50;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .mini-art {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    .mini-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .mini-title {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mini-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .mini-controls {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .play-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: none;
+      font-size: 14px;
+    }
+    .mini-progress-bar {
+      position: absolute;
+      bottom: 0;
+      left: 12px;
+      right: 12px;
+      height: 2px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .mini-progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    /* Bottom Navigation Bar */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding-bottom: 8px;
+      z-index: 45;
+    }
+    .nav-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      color: var(--text-dim);
+      font-size: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-tab.active {
+      color: var(--text);
+    }
+    .nav-tab.active .nav-icon {
+      color: var(--primary);
+      transform: scale(1.1);
+    }
+    .nav-icon {
+      font-size: 20px;
+      transition: transform 0.2s;
+    }
+
+    /* Mochy Music Inspired Full Screen Now Playing */
+    .now-playing-modal {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #24143a 0%, #111422 45%, var(--bg) 100%);
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 24px 32px 24px;
+      transform: translateY(100%);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.9);
+    }
+    .now-playing-modal.open {
+      transform: translateY(0);
+    }
+    .np-top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+    }
+    .np-header-title {
+      text-align: center;
+    }
+    .np-pill-label {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--text-dim);
+    }
+    .np-header-cat {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .np-artwork-wrap {
+      width: 280px;
+      height: 280px;
+      margin: 16px auto;
+      border-radius: 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 20px 40px -10px rgba(139, 92, 246, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+    }
+    .np-artwork-emoji {
+      font-size: 100px;
+    }
+    .np-tagline {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 8px 12px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: #fff;
+    }
+    .np-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .np-title {
+      font-size: 20px;
+      font-weight: 800;
+      max-width: 250px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .np-origin {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+    .np-slider-container {
+      margin: 10px 0;
+    }
+    .np-slider {
+      width: 100%;
+      -webkit-appearance: none;
+      height: 4px;
+      background: var(--card);
+      border-radius: 2px;
+      outline: none;
+    }
+    .np-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #fff;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    }
+    .np-time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-dim);
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .np-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0 16px 0;
+    }
+    .np-hero-play {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), #6d28d9);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(139, 92, 246, 0.5);
+      border: none;
+      transition: transform 0.15s;
+    }
+    .np-hero-play:active {
+      transform: scale(0.94);
+    }
+    .np-bottom-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .np-action-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    /* Modal / Bottom Sheet for Queue */
+    .queue-drawer {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 70%;
+      background: var(--surface);
+      border-top-left-radius: 28px;
+      border-top-right-radius: 28px;
+      border-top: 1px solid var(--border);
+      z-index: 120;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(100%);
+      transition: transform 0.28s ease;
+    }
+    .queue-drawer.open {
+      transform: translateY(0);
+    }
+    .queue-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .queue-list {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(19, 23, 34, 0.95);
+      border: 1px solid var(--primary);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s;
+      z-index: 200;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-bar">
+    <h1>📦 MemeBox <span class="badge">Mobile App Simulator</span></h1>
+    <p class="subtitle">Interactive prototype testing all screens, simulated audio playback, queues, and Mochy-style Now Playing.</p>
+  </div>
+
+  <!-- Device Container -->
+  <div class="device-wrapper">
+    <!-- Status Bar with Dynamic Island -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <div class="dynamic-island"></div>
+      <span>5G 100%</span>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" class="toast">Added to Liked Sounds ❤️</div>
+
+    <!-- Screen Content -->
+    <div id="screen-content" class="screen-content">
+      <!-- Content populated dynamically based on active tab -->
+    </div>
+
+    <!-- Floating Mini Player -->
+    <div id="mini-player" class="mini-player" onclick="openNowPlaying()">
+      <div id="mini-art" class="mini-art" style="background: linear-gradient(135deg, #8B5CF6, #6D28D9);">💥</div>
+      <div class="mini-info">
+        <div id="mini-title" class="mini-title">Vine Boom</div>
+        <div id="mini-sub" class="mini-sub">Classic Memes • 0:00</div>
+      </div>
+      <div class="mini-controls" onclick="event.stopPropagation()">
+        <button id="mini-play-btn" class="play-circle" onclick="togglePlayPause()">▶</button>
+        <button class="icon-btn" onclick="skipNext()">⏭</button>
+      </div>
+      <div class="mini-progress-bar">
+        <div id="mini-progress-fill" class="mini-progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <div class="bottom-nav">
+      <div class="nav-tab active" onclick="switchTab('home')">
+        <span class="nav-icon">🏠</span>
+        <span>Home</span>
+      </div>
+      <div class="nav-tab" onclick="switchTab('explore')">
+        <span class="nav-icon">🧭</span>
+        <span>Explore</span>
+      </div>
+      <div class="nav-tab" onclick="switchTab('search')">
+        <span class="nav-icon">🔍</span>
+        <span>Search</span>
+      </div>
+      <div class="nav-tab" onclick="switchTab('library')">
+        <span class="nav-icon">📁</span>
+        <span>Library</span>
+      </div>
+    </div>
+
+    <!-- Mochy Music-Inspired Now Playing Screen (Full-Screen Modal) -->
+    <div id="now-playing-modal" class="now-playing-modal">
+      <div class="np-top-bar">
+        <button class="round-btn" onclick="closeNowPlaying()">▼</button>
+        <div class="np-header-title">
+          <div class="np-pill-label">PLAYING FROM MEMEBOX</div>
+          <div id="np-header-cat" class="np-header-cat">Classic Memes</div>
+        </div>
+        <button class="round-btn" onclick="toggleQueue(true)">☰</button>
+      </div>
+
+      <!-- Large Artwork -->
+      <div id="np-artwork" class="np-artwork-wrap" style="background: linear-gradient(135deg, #FF5E3A, #8B5CF6);">
+        <div id="np-emoji" class="np-artwork-emoji">💥</div>
+        <div id="np-tagline" class="np-tagline">Ear canal reset button</div>
+      </div>
+
+      <!-- Info & Favorite -->
+      <div>
+        <div class="np-info-row">
+          <div>
+            <div id="np-title" class="np-title">Vine Boom</div>
+            <div id="np-origin" class="np-origin">Vine Legends • 18.4M plays</div>
+          </div>
+          <button id="np-like-btn" class="icon-btn" style="font-size: 24px;" onclick="toggleLikeCurrent()">🤍</button>
+        </div>
+
+        <!-- Slider & Times -->
+        <div class="np-slider-container">
+          <input id="np-seek-slider" type="range" min="0" max="100" value="0" class="np-slider" oninput="onSeekInput(this.value)" onchange="onSeekChange(this.value)" />
+          <div class="np-time-row">
+            <span id="np-current-time">0:00</span>
+            <span id="np-total-time">0:03</span>
+          </div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div class="np-controls">
+          <button id="shuffle-btn" class="icon-btn" onclick="toggleShuffle()">🔀</button>
+          <button class="round-btn" style="width: 48px; height: 48px; font-size: 18px;" onclick="skipPrevious()">⏮</button>
+          <button id="hero-play-btn" class="np-hero-play" onclick="togglePlayPause()">▶</button>
+          <button class="round-btn" style="width: 48px; height: 48px; font-size: 18px;" onclick="skipNext()">⏭</button>
+          <button id="repeat-btn" class="icon-btn" onclick="toggleRepeat()">🔁</button>
+        </div>
+
+        <!-- Bottom Actions -->
+        <div class="np-bottom-actions">
+          <div class="np-action-pill" onclick="promptAddPlaylist()">
+            <span>➕</span>
+            <span>Add to Mix</span>
+          </div>
+          <div class="np-action-pill" onclick="toggleQueue(true)">
+            <span>🎵</span>
+            <span id="np-queue-count">Up Next (20)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Up Next Queue Bottom Sheet -->
+    <div id="queue-drawer" class="queue-drawer">
+      <div class="queue-header">
+        <h3 style="font-size: 16px; font-weight: 800;">Up Next in Queue</h3>
+        <button class="round-btn" onclick="toggleQueue(false)">✕</button>
+      </div>
+      <div id="queue-list" class="queue-list">
+        <!-- Queue items populated by JS -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Audio Context Synthesizer for subtle auditory feedback
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(freq, type = 'sine', duration = 0.15) {
+      try {
+        if (!audioCtx) audioCtx = new AudioContext();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    // Mock Database
+    const TRACKS = [
+      { id: "track_1", title: "Vine Boom", category: "Classic Memes", origin: "Vine Legends", duration: 3, plays: "18.4M", tagline: "Ear canal reset button", color: "#FF5E3A", emoji: "💥", trending: true },
+      { id: "track_2", title: "Bruh Sound Effect #2", category: "Reaction Sounds", origin: "Soundboard Golden Age", duration: 2, plays: "24.1M", tagline: "Official anthem of awkward silences", color: "#8B5CF6", emoji: "🗿", trending: true },
+      { id: "track_3", title: "Emotional Damage!", category: "Reaction Sounds", origin: "Steven He", duration: 3, plays: "15.9M", tagline: "Critical emotional hit", color: "#EC4899", emoji: "💔", trending: true },
+      { id: "track_4", title: "Windows XP Shutdown", category: "Random Chaos", origin: "Microsoft Nostalgia", duration: 4, plays: "9.8M", tagline: "Pure 2000s bliss", color: "#00F5D4", emoji: "💻", trending: false },
+      { id: "track_5", title: "Among Us Kill & Role Reveal", category: "Gaming Sounds", origin: "Innersloth", duration: 5, plays: "12.3M", tagline: "Kinda sus bro", color: "#EF4444", emoji: "🔪", trending: true },
+      { id: "track_6", title: "Metal Pipe Falling", category: "Random Chaos", origin: "TikTok Physics", duration: 4, plays: "21.7M", tagline: "3 AM kitchen drops", color: "#94A3B8", emoji: "🔩", trending: true },
+      { id: "track_7", title: "Directed by Robert B. Weide", category: "Classic Memes", origin: "Curb Your Enthusiasm", duration: 12, plays: "14.2M", tagline: "Instant regret soundtrack", color: "#FBBF24", emoji: "🎬", trending: false },
+      { id: "track_8", title: "Kasautii Dramatic 3x Zoom", category: "Movie Dialogues", origin: "Ekta Kapoor", duration: 8, plays: "8.6M", tagline: "Peak Indian television cinema", color: "#FF7043", emoji: "⚡", trending: true },
+      { id: "track_9", title: "Mission Failed (We'll Get 'Em)", category: "Gaming Sounds", origin: "Call of Duty MW2", duration: 5, plays: "11.1M", tagline: "Tactical heartbreak", color: "#10B981", emoji: "🎯", trending: false },
+      { id: "track_10", title: "GigaChad Phonk Anthem", category: "Viral Reels", origin: "Can You Feel My Heart", duration: 18, plays: "31.5M", tagline: "Jawline sharpening frequencies", color: "#8B5CF6", emoji: "🗿", trending: true },
+      { id: "track_11", title: "Coffin Dance (Astronomia)", category: "Classic Memes", origin: "Ghana Pallbearers", duration: 15, plays: "19.3M", tagline: "Gentlemen of rhythm", color: "#F59E0B", emoji: "⚰️", trending: false },
+      { id: "track_12", title: "Huh Cat Questioning Reality", category: "Brainrot", origin: "Spinning Cat GIF", duration: 3, plays: "16.8M", tagline: "No thoughts, head empty", color: "#38BDF8", emoji: "🐱", trending: true },
+      { id: "track_13", title: "Taco Bell Bell Toll", category: "Random Chaos", origin: "Taco Bell Ads", duration: 3, plays: "10.4M", tagline: "Bong of destined consequences", color: "#A855F7", emoji: "🔔", trending: false },
+      { id: "track_14", title: "Heheheha Clash King", category: "Gaming Sounds", origin: "Clash Royale Emotes", duration: 4, plays: "13.7M", tagline: "Maximum BM efficiency", color: "#3B82F6", emoji: "👑", trending: true },
+      { id: "track_15", title: "Oi Oi Oi (Homelander Phonk)", category: "Movie Dialogues", origin: "The Boys Memes", duration: 14, plays: "22.9M", tagline: "Diabolical vibes only", color: "#DC2626", emoji: "🩸", trending: true }
+    ];
+
+    const COLLECTIONS = [
+      { id: "col_brainrot", name: "Certified Brainrot", curator: "Brainrot Council", emoji: "🧠", color1: "#EC4899", color2: "#8B5CF6", tracks: ["track_10", "track_12", "track_3", "track_6", "track_5"], likes: "124K" },
+      { id: "col_bollywood", name: "Bollywood Madness", curator: "Serial Aunties Club", emoji: "⚡", color1: "#FF5E3A", color2: "#D97706", tracks: ["track_8", "track_3", "track_1", "track_2"], likes: "89K" },
+      { id: "col_bruh", name: "The Ultimate Bruh Collection", curator: "Reddit Dads", emoji: "🗿", color1: "#6366F1", color2: "#3B82F6", tracks: ["track_2", "track_1", "track_7", "track_9", "track_14"], likes: "215K" },
+      { id: "col_2am", name: "2 AM Thoughts & Chaos", curator: "Insomnia Gang", emoji: "🌙", color1: "#8B5CF6", color2: "#00F5D4", tracks: ["track_4", "track_6", "track_13", "track_12", "track_10"], likes: "156K" }
+    ];
+
+    const CATEGORIES = [
+      { name: "Brainrot & Gen-Z", emoji: "🧠", color1: "#EC4899", color2: "#8B5CF6", count: 42 },
+      { name: "Classic Memes", emoji: "📼", color1: "#FF5E3A", color2: "#FBBF24", count: 58 },
+      { name: "Reaction Sounds", emoji: "🗿", color1: "#8B5CF6", color2: "#00F5D4", count: 74 },
+      { name: "Gaming Sounds", emoji: "🎮", color1: "#10B981", color2: "#3B82F6", count: 65 },
+      { name: "Movie Dialogues", emoji: "🎭", color1: "#FF7043", color2: "#E11D48", count: 51 },
+      { name: "Random Chaos", emoji: "🌪️", color1: "#06B6D4", color2: "#3B82F6", count: 47 }
+    ];
+
+    // State
+    let currentTab = 'home';
+    let currentTrackIndex = 0;
+    let isPlaying = false;
+    let currentPos = 0;
+    let playbackInterval = null;
+    let likedSet = new Set(["track_1", "track_2", "track_3", "track_10"]);
+    let isShuffle = false;
+    let repeatMode = 0; // 0 = off, 1 = all, 2 = one
+    let activeCategoryFilter = null;
+    let userPlaylists = [
+      { name: "My 3 AM Brainrot", emoji: "☣️", count: 4 },
+      { name: "Discord Troll Arsenal", emoji: "🎧", count: 3 }
+    ];
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.innerText = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? '0' : ''}${s}`;
+    }
+
+    // Playback Engine
+    function playTrack(idx) {
+      currentTrackIndex = idx;
+      currentPos = 0;
+      isPlaying = true;
+      playTone(520, 'triangle', 0.12);
+      updatePlayerUI();
+      startPlaybackTicker();
+    }
+
+    function togglePlayPause() {
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        playTone(660, 'sine', 0.1);
+        startPlaybackTicker();
+      } else {
+        playTone(330, 'sine', 0.08);
+        clearInterval(playbackInterval);
+      }
+      updatePlayerUI();
+    }
+
+    function startPlaybackTicker() {
+      clearInterval(playbackInterval);
+      playbackInterval = setInterval(() => {
+        if (!isPlaying) return;
+        const track = TRACKS[currentTrackIndex];
+        currentPos += 0.2;
+        if (currentPos >= track.duration) {
+          if (repeatMode === 2) {
+            currentPos = 0;
+          } else {
+            skipNext();
+            return;
+          }
+        }
+        updateSliderAndTimes();
+      }, 200);
+    }
+
+    function skipNext() {
+      playTone(700, 'sine', 0.08);
+      if (isShuffle) {
+        currentTrackIndex = Math.floor(Math.random() * TRACKS.length);
+      } else {
+        currentTrackIndex = (currentTrackIndex + 1) % TRACKS.length;
+      }
+      currentPos = 0;
+      updatePlayerUI();
+    }
+
+    function skipPrevious() {
+      playTone(450, 'sine', 0.08);
+      if (currentPos > 1.5) {
+        currentPos = 0;
+      } else {
+        currentTrackIndex = currentTrackIndex > 0 ? currentTrackIndex - 1 : TRACKS.length - 1;
+        currentPos = 0;
+      }
+      updatePlayerUI();
+    }
+
+    function onSeekInput(val) {
+      const track = TRACKS[currentTrackIndex];
+      currentPos = (val / 100) * track.duration;
+      document.getElementById('np-current-time').innerText = formatTime(currentPos);
+    }
+
+    function onSeekChange(val) {
+      const track = TRACKS[currentTrackIndex];
+      currentPos = (val / 100) * track.duration;
+    }
+
+    function toggleLikeCurrent() {
+      const track = TRACKS[currentTrackIndex];
+      if (likedSet.has(track.id)) {
+        likedSet.delete(track.id);
+        showToast("Removed from Liked Sounds");
+      } else {
+        likedSet.add(track.id);
+        playTone(880, 'sine', 0.15);
+        showToast("Added to Liked Sounds ❤️");
+      }
+      updatePlayerUI();
+      if (currentTab === 'library') renderLibrary();
+    }
+
+    function toggleShuffle() {
+      isShuffle = !isShuffle;
+      document.getElementById('shuffle-btn').style.color = isShuffle ? 'var(--primary)' : 'var(--text-dim)';
+      showToast(isShuffle ? "Shuffle On 🔀" : "Shuffle Off");
+    }
+
+    function toggleRepeat() {
+      repeatMode = (repeatMode + 1) % 3;
+      const btn = document.getElementById('repeat-btn');
+      if (repeatMode === 0) {
+        btn.innerText = "🔁";
+        btn.style.color = 'var(--text-dim)';
+        showToast("Repeat Off");
+      } else if (repeatMode === 1) {
+        btn.innerText = "🔁";
+        btn.style.color = 'var(--primary)';
+        showToast("Repeat All");
+      } else {
+        btn.innerText = "🔂";
+        btn.style.color = 'var(--secondary)';
+        showToast("Repeat One Track");
+      }
+    }
+
+    function updatePlayerUI() {
+      const track = TRACKS[currentTrackIndex];
+      // Mini Player
+      document.getElementById('mini-art').innerText = track.emoji;
+      document.getElementById('mini-art').style.background = `linear-gradient(135deg, ${track.color}, #1B2234)`;
+      document.getElementById('mini-title').innerText = track.title;
+      document.getElementById('mini-sub').innerText = `${track.category} • ${formatTime(currentPos)}`;
+      document.getElementById('mini-play-btn').innerText = isPlaying ? "⏸" : "▶";
+
+      // Now Playing Screen
+      document.getElementById('np-header-cat').innerText = track.category;
+      document.getElementById('np-artwork').style.background = `linear-gradient(135deg, ${track.color}, #6D28D9)`;
+      document.getElementById('np-emoji').innerText = track.emoji;
+      document.getElementById('np-tagline').innerText = track.tagline;
+      document.getElementById('np-title').innerText = track.title;
+      document.getElementById('np-origin').innerText = `${track.origin} • ${track.plays} plays`;
+      document.getElementById('np-total-time').innerText = formatTime(track.duration);
+      document.getElementById('hero-play-btn').innerText = isPlaying ? "⏸" : "▶";
+      document.getElementById('np-like-btn').innerText = likedSet.has(track.id) ? "❤️" : "🤍";
+
+      updateSliderAndTimes();
+      renderQueue();
+    }
+
+    function updateSliderAndTimes() {
+      const track = TRACKS[currentTrackIndex];
+      const progress = (currentPos / track.duration) * 100;
+      document.getElementById('np-seek-slider').value = progress;
+      document.getElementById('np-current-time').innerText = formatTime(currentPos);
+      document.getElementById('mini-progress-fill').style.width = `${progress}%`;
+      document.getElementById('mini-sub').innerText = `${track.category} • ${formatTime(currentPos)}`;
+    }
+
+    function openNowPlaying() {
+      document.getElementById('now-playing-modal').classList.add('open');
+    }
+
+    function closeNowPlaying() {
+      document.getElementById('now-playing-modal').classList.remove('open');
+    }
+
+    function toggleQueue(open) {
+      const drawer = document.getElementById('queue-drawer');
+      if (open) drawer.classList.add('open');
+      else drawer.classList.remove('open');
+    }
+
+    function renderQueue() {
+      const list = document.getElementById('queue-list');
+      list.innerHTML = TRACKS.map((t, i) => `
+        <div class="track-row ${i === currentTrackIndex ? 'active' : ''}" onclick="playTrack(${i}); toggleQueue(false);">
+          <div class="track-rank">${i + 1}</div>
+          <div class="track-art" style="background:${t.color}33;">${t.emoji}</div>
+          <div class="track-info">
+            <div class="track-title">${t.title}</div>
+            <div class="track-meta">${t.category} • ${formatTime(t.duration)}</div>
+          </div>
+          <span style="font-size:12px; color:var(--text-dim);">${formatTime(t.duration)}</span>
+        </div>
+      `).join('');
+    }
+
+    function promptAddPlaylist() {
+      const name = prompt("Enter new playlist name:", "Epic Meme Cuts");
+      if (name) {
+        userPlaylists.push({ name: name, emoji: "🔥", count: 1 });
+        showToast(`Saved to "${name}"!`);
+      }
+    }
+
+    // Screens Rendering
+    function renderHome() {
+      const trending = TRACKS.filter(t => t.trending);
+      const container = document.getElementById('screen-content');
+      container.innerHTML = `
+        <div class="app-bar">
+          <div class="logo-row">
+            <div class="logo-icon">📦</div>
+            <div class="logo-text">MEME<span>BOX</span></div>
+          </div>
+          <div class="bar-actions">
+            <button class="round-btn" title="Chaos Shuffle" onclick="playTrack(Math.floor(Math.random() * TRACKS.length))">🎲</button>
+            <button class="round-btn" title="Search" onclick="switchTab('search')">🔍</button>
+          </div>
+        </div>
+
+        <div class="greeting-box">
+          <div class="greeting-title">Ready for some brainrot? 🧠</div>
+          <div class="greeting-sub">Stream the loudest corners of internet culture</div>
+        </div>
+
+        <div class="featured-scroll">
+          ${COLLECTIONS.map((c, i) => `
+            <div class="featured-card" style="background: linear-gradient(135deg, ${c.color1}, ${c.color2});" onclick="playTrack(${i})">
+              <span class="card-watermark">${c.emoji}</span>
+              <div>
+                <span class="featured-tag">FEATURED MIX</span>
+                <div class="featured-name">${c.name}</div>
+              </div>
+              <div class="play-mix-pill">▶ Play Mix</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Vibe Check</div>
+          <div class="section-action" onclick="switchTab('explore')">See All</div>
+        </div>
+
+        <div class="chips-row">
+          ${CATEGORIES.map(c => `
+            <div class="chip" onclick="switchTab('explore')">
+              <span>${c.emoji}</span>
+              <span>${c.name}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Trending Sounds 🔥</div>
+          <div class="section-action" onclick="switchTab('explore')">More</div>
+        </div>
+
+        <div>
+          ${trending.map((t, idx) => `
+            <div class="track-row ${TRACKS.indexOf(t) === currentTrackIndex ? 'active' : ''}" onclick="playTrack(${TRACKS.indexOf(t)})">
+              <div class="track-rank ${idx < 3 ? 'top' : ''}">#${idx + 1}</div>
+              <div class="track-art" style="background:${t.color}33;">${t.emoji}</div>
+              <div class="track-info">
+                <div class="track-title">${t.title}</div>
+                <div class="track-meta">
+                  <span>${t.category}</span>
+                  <span>•</span>
+                  <span>${t.plays}</span>
+                  <span class="viral-badge">VIRAL</span>
+                </div>
+              </div>
+              <div class="track-actions">
+                <button class="icon-btn ${likedSet.has(t.id) ? 'liked' : ''}" onclick="event.stopPropagation(); toggleLikeById('${t.id}')">
+                  ${likedSet.has(t.id) ? '❤️' : '🤍'}
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="section-header" style="margin-top: 10px;">
+          <div class="section-title">Curated Collections 📦</div>
+        </div>
+
+        <div class="collections-row">
+          ${COLLECTIONS.map((c, i) => `
+            <div class="col-card" onclick="playTrack(${i})">
+              <div class="col-art" style="background: linear-gradient(135deg, ${c.color1}, ${c.color2});">
+                ${c.emoji}
+              </div>
+              <div class="col-title">${c.name}</div>
+              <div class="col-sub">${c.curator} • ${c.likes} ❤️</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderExplore() {
+      const container = document.getElementById('screen-content');
+      const filteredList = activeCategoryFilter ? TRACKS.filter(t => t.category.includes(activeCategoryFilter)) : TRACKS;
+
+      container.innerHTML = `
+        <div style="padding: 16px 20px 8px 20px;">
+          <h2 style="font-size: 24px; font-weight: 900;">Explore</h2>
+          <p style="font-size: 12px; color: var(--text-dim); margin-top: 2px;">Discover memes, soundboards & viral frequencies</p>
+        </div>
+
+        <div class="search-box-wrap" onclick="switchTab('search')">
+          <div class="search-input-box" style="cursor:pointer;">
+            <span>🔍</span>
+            <span style="color:var(--text-dim); font-size:13px;">Search memes, dialogues, vine booms...</span>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Categories</div>
+          ${activeCategoryFilter ? `<div class="section-action" onclick="activeCategoryFilter=null; renderExplore();">Show All</div>` : ''}
+        </div>
+
+        <div class="cat-grid">
+          ${CATEGORIES.map(c => `
+            <div class="cat-card" style="background: linear-gradient(135deg, ${c.color1}dd, ${c.color2}88);" onclick="filterCategory('${c.name}')">
+              <span class="emoji">${c.emoji}</span>
+              <div class="cat-name">${c.name}</div>
+              <div class="cat-count">${c.count} sounds</div>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="section-header" style="margin-top: 14px;">
+          <div class="section-title">${activeCategoryFilter ? activeCategoryFilter : 'Popular Audio Clips'} (${filteredList.length})</div>
+        </div>
+
+        <div>
+          ${filteredList.map((t, idx) => `
+            <div class="track-row ${TRACKS.indexOf(t) === currentTrackIndex ? 'active' : ''}" onclick="playTrack(${TRACKS.indexOf(t)})">
+              <div class="track-art" style="background:${t.color}33;">${t.emoji}</div>
+              <div class="track-info">
+                <div class="track-title">${t.title}</div>
+                <div class="track-meta">
+                  <span>${t.category}</span>
+                  <span>•</span>
+                  <span>${formatTime(t.duration)}</span>
+                </div>
+              </div>
+              <button class="icon-btn ${likedSet.has(t.id) ? 'liked' : ''}" onclick="event.stopPropagation(); toggleLikeById('${t.id}')">
+                ${likedSet.has(t.id) ? '❤️' : '🤍'}
+              </button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function filterCategory(catName) {
+      activeCategoryFilter = (activeCategoryFilter === catName) ? null : catName;
+      renderExplore();
+    }
+
+    function renderSearch() {
+      const container = document.getElementById('screen-content');
+      container.innerHTML = `
+        <div style="padding: 16px 20px 8px 20px;">
+          <h2 style="font-size: 24px; font-weight: 900;">Search</h2>
+        </div>
+
+        <div class="search-box-wrap">
+          <div class="search-input-box">
+            <span>🔍</span>
+            <input id="search-input" type="text" placeholder="Search memes, sounds, dialogues..." oninput="handleSearch(this.value)" autofocus />
+          </div>
+        </div>
+
+        <div id="search-body">
+          <div class="section-header">
+            <div class="section-title">Trending Searches 🚀</div>
+          </div>
+          <div class="chips-row" style="flex-wrap: wrap;">
+            ${["Vine Boom", "Emotional Damage", "Metal Pipe", "Directed by Robert", "GigaChad", "Bruh", "Kasautii"].map(tag => `
+              <div class="chip" onclick="document.getElementById('search-input').value='${tag}'; handleSearch('${tag}')">
+                <span>🔥</span>
+                <span>${tag}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleSearch(query) {
+      const body = document.getElementById('search-body');
+      if (!query.trim()) {
+        renderSearch();
+        return;
+      }
+      const q = query.toLowerCase();
+      const results = TRACKS.filter(t =>
+        t.title.toLowerCase().includes(q) ||
+        t.category.toLowerCase().includes(q) ||
+        t.origin.toLowerCase().includes(q)
+      );
+
+      if (results.length === 0) {
+        body.innerHTML = `
+          <div style="text-align: center; padding: 40px 20px;">
+            <div style="font-size: 50px;">🗿</div>
+            <div style="font-weight: 800; font-size: 16px; margin-top: 10px;">No memes found in this timeline</div>
+            <div style="color: var(--text-dim); font-size: 12px; margin-top: 4px;">Try searching for 'Vine Boom', 'Bruh', or 'Kasautii'</div>
+          </div>
+        `;
+      } else {
+        body.innerHTML = `
+          <div class="section-header">
+            <div class="section-title">Matching Sounds (${results.length})</div>
+          </div>
+          <div>
+            ${results.map((t) => `
+              <div class="track-row ${TRACKS.indexOf(t) === currentTrackIndex ? 'active' : ''}" onclick="playTrack(${TRACKS.indexOf(t)})">
+                <div class="track-art" style="background:${t.color}33;">${t.emoji}</div>
+                <div class="track-info">
+                  <div class="track-title">${t.title}</div>
+                  <div class="track-meta">${t.origin} • ${formatTime(t.duration)}</div>
+                </div>
+                <button class="icon-btn ${likedSet.has(t.id) ? 'liked' : ''}" onclick="event.stopPropagation(); toggleLikeById('${t.id}')">
+                  ${likedSet.has(t.id) ? '❤️' : '🤍'}
+                </button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+    }
+
+    function renderLibrary() {
+      const likedTracks = TRACKS.filter(t => likedSet.has(t.id));
+      const container = document.getElementById('screen-content');
+      container.innerHTML = `
+        <div style="padding: 16px 20px 8px 20px; display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            <h2 style="font-size: 24px; font-weight: 900;">Your Library</h2>
+            <p style="font-size: 12px; color: var(--text-dim); margin-top: 2px;">Saved memes & custom soundboards</p>
+          </div>
+          <button class="round-btn" style="background:var(--primary); color:#fff; border:none;" onclick="promptAddPlaylist()">➕</button>
+        </div>
+
+        <div style="padding: 10px 20px;">
+          <div style="background: linear-gradient(135deg, var(--secondary), var(--primary)); border-radius: 20px; padding: 18px; color:#fff;">
+            <div style="font-size: 22px; font-weight: 800;">❤️ Liked Sounds</div>
+            <div style="font-size: 12px; opacity: 0.85; margin: 4px 0 14px 0;">${likedTracks.length} favorite clips saved</div>
+            <button class="play-mix-pill" onclick="playTrack(0)">▶ Play All</button>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <div class="section-title">Your Playlists (${userPlaylists.length})</div>
+        </div>
+
+        <div>
+          ${userPlaylists.map(p => `
+            <div class="track-row" onclick="playTrack(0)">
+              <div class="track-art" style="background:var(--card); font-size:22px;">${p.emoji}</div>
+              <div class="track-info">
+                <div class="track-title">${p.name}</div>
+                <div class="track-meta">Playlist • ${p.count} sounds</div>
+              </div>
+              <span style="font-size: 14px; color: var(--primary);">▶</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="section-header" style="margin-top: 10px;">
+          <div class="section-title">Liked Clips</div>
+        </div>
+
+        <div>
+          ${likedTracks.map((t) => `
+            <div class="track-row ${TRACKS.indexOf(t) === currentTrackIndex ? 'active' : ''}" onclick="playTrack(${TRACKS.indexOf(t)})">
+              <div class="track-art" style="background:${t.color}33;">${t.emoji}</div>
+              <div class="track-info">
+                <div class="track-title">${t.title}</div>
+                <div class="track-meta">${t.category} • ${formatTime(t.duration)}</div>
+              </div>
+              <button class="icon-btn liked" onclick="event.stopPropagation(); toggleLikeById('${t.id}')">❤️</button>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function toggleLikeById(id) {
+      if (likedSet.has(id)) likedSet.delete(id);
+      else {
+        likedSet.add(id);
+        playTone(880, 'sine', 0.1);
+        showToast("Added to Liked Sounds ❤️");
+      }
+      updatePlayerUI();
+      if (currentTab === 'home') renderHome();
+      else if (currentTab === 'explore') renderExplore();
+      else if (currentTab === 'library') renderLibrary();
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      const tabs = document.querySelectorAll('.nav-tab');
+      const tabNames = ['home', 'explore', 'search', 'library'];
+      tabs.forEach((el, i) => {
+        if (tabNames[i] === tab) el.classList.add('active');
+        else el.classList.remove('active');
+      });
+
+      if (tab === 'home') renderHome();
+      else if (tab === 'explore') renderExplore();
+      else if (tab === 'search') renderSearch();
+      else if (tab === 'library') renderLibrary();
+    }
+
+    // Initialize
+    updatePlayerUI();
+    renderHome();
+  </script>
+</body>
+</html>
