@@ -11,3 +11,4 @@ data class MemeCollection(
     val likesCount: String,
     val trackIds: List<String>
 )
+

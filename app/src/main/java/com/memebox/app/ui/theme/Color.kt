@@ -50,3 +50,4 @@ val PlayerBackdropGradient = Brush.verticalGradient(
         DarkBackground
     )
 )
+

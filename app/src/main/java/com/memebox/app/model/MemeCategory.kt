@@ -9,3 +9,4 @@ data class MemeCategory(
     val endColor: Long,
     val soundCount: Int
 )
+

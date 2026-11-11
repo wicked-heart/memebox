@@ -176,3 +176,4 @@ memebox/
 - Audio waveform visualizer.
 - Custom soundboard pad mode.
 - Local audio file importing and custom meme sound clipping tool.
+

@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "MemeBox"
 include(":app")
+
