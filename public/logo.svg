@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" fill="none">
+  <rect width="100" height="100" rx="24" fill="#0B0E14"/>
+  <rect x="8" y="8" width="84" height="84" rx="20" fill="url(#grad)" stroke="#273148" stroke-width="2"/>
+  <text x="50" y="62" font-size="44" text-anchor="middle" dominant-baseline="middle">📦</text>
+  <defs>
+    <linearGradient id="grad" x1="0" y1="0" x2="100" y2="100" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6" stop-opacity="0.3"/>
+      <stop offset="1" stop-color="#FF5E3A" stop-opacity="0.3"/>
+    </linearGradient>
+  </defs>
+</svg>
