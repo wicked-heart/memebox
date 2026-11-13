@@ -241,3 +241,4 @@ export const DesktopPlayerBar: React.FC = () => {
     </footer>
   );
 };
+
