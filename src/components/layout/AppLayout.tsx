@@ -16,8 +16,8 @@ export const AppLayout: React.FC = () => {
           <Outlet />
         </main>
 
-        {/* Bottom docking area */}
-        <div className="flex-shrink-0 z-30 flex flex-col bg-background/90 backdrop-blur-md">
+        {/* Bottom floating docking area */}
+        <div className="flex-shrink-0 z-30 flex flex-col bg-gradient-to-t from-background via-background/85 to-transparent pt-1">
           <MiniPlayer />
           <BottomNav />
         </div>
