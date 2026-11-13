@@ -26,24 +26,38 @@ export const CollectionCard: React.FC<CollectionCardProps> = ({
     }
   };
 
+  const [imgErr, setImgErr] = React.useState(false);
+  const hasImg = Boolean(collection.imageUrl && !imgErr);
+
   return (
     <div
       onClick={onClick}
-      className="group flex-shrink-0 w-36 bg-card border border-border rounded-2xl p-2.5 cursor-pointer hover:border-neon-purple/50 transition-all duration-200 active:scale-98 select-none"
+      className="group flex-shrink-0 w-36 bg-card border border-border rounded-2xl p-2 cursor-pointer hover:border-[#FF2E63]/50 transition-all duration-200 active:scale-98 select-none"
     >
       <div
-        className="relative w-full h-28 rounded-xl flex items-center justify-center text-4xl overflow-hidden shadow-inner border border-white/10"
+        className="relative w-full h-36 rounded-xl flex items-center justify-center text-4xl overflow-hidden shadow-inner border border-white/10"
         style={{
           background: `linear-gradient(135deg, ${collection.startColor}, ${collection.endColor})`,
         }}
       >
-        <span className="transform group-hover:scale-110 transition-transform duration-200">
-          {collection.emoji}
-        </span>
+        {hasImg ? (
+          <img
+            src={collection.imageUrl}
+            alt={collection.name}
+            onError={() => setImgErr(true)}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+          />
+        ) : (
+          <span className="transform group-hover:scale-110 transition-transform duration-200">
+            {collection.emoji}
+          </span>
+        )}
+
+        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent pointer-events-none" />
 
         <button
           onClick={handleQuickPlay}
-          className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-black/70 hover:bg-neon-purple text-white flex items-center justify-center shadow-lg transition-transform active:scale-90"
+          className="absolute bottom-2 right-2 w-8 h-8 rounded-full bg-black/70 hover:bg-[#FF2E63] text-white flex items-center justify-center shadow-lg transition-transform active:scale-90 z-10"
           title="Play Mix"
         >
           <Play className="w-4 h-4 fill-current ml-0.5" />
@@ -51,10 +65,10 @@ export const CollectionCard: React.FC<CollectionCardProps> = ({
       </div>
 
       <div className="mt-2.5 px-0.5">
-        <h4 className="text-xs font-black text-slate-100 truncate group-hover:text-neon-purple-glow transition-colors">
+        <h4 className="text-xs font-black text-slate-100 truncate group-hover:text-[#FF2E63] transition-colors">
           {collection.name}
         </h4>
-        <div className="flex items-center justify-between text-[10px] text-slate-400 mt-1">
+        <div className="flex items-center justify-between text-[10px] text-slate-400 mt-0.5">
           <span className="truncate">{collection.curator}</span>
           <span className="flex items-center gap-0.5 text-neon-orange flex-shrink-0">
             <Heart className="w-2.5 h-2.5 fill-neon-orange" />
@@ -65,3 +79,4 @@ export const CollectionCard: React.FC<CollectionCardProps> = ({
     </div>
   );
 };
+

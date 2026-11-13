@@ -267,3 +267,4 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     openAddToPlaylist: (track) => set({ activePlaylistModalTrack: track }),
   };
 });
+

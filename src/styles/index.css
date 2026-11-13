@@ -73,3 +73,4 @@ input[type="range"].player-slider::-webkit-slider-thumb {
 input[type="range"].player-slider:active::-webkit-slider-thumb {
   transform: scale(1.25);
 }
+

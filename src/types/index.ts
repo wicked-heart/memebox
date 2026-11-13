@@ -11,6 +11,7 @@ export interface MemeTrack {
   tagline: string;
   accentColor: string;
   emoji: string;
+  imageUrl?: string;
   isTrending?: boolean;
   isBrainrot?: boolean;
 }
@@ -35,6 +36,7 @@ export interface MemeCollection {
   endColor: string;
   likesCount: string;
   trackIds: string[];
+  imageUrl?: string;
 }
 
 export interface UserPlaylist {
@@ -45,3 +47,4 @@ export interface UserPlaylist {
   trackIds: string[];
   createdAt: number;
 }
+

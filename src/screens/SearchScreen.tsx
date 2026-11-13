@@ -245,3 +245,4 @@ export const SearchScreen: React.FC = () => {
     </div>
   );
 };
+
