@@ -54,7 +54,7 @@ export const ExploreScreen: React.FC = () => {
           actionText={selectedCategory ? 'Show All' : undefined}
           onAction={() => setSelectedCategory(null)}
         />
-        <div className="grid grid-cols-2 gap-2.5 px-5">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 px-5 lg:px-2">
           {MOCK_CATEGORIES.map((cat) => (
             <CategoryCard
               key={cat.id}

@@ -171,7 +171,7 @@ export const LibraryScreen: React.FC = () => {
             title={`Your Playlists (${userPlaylists.length})`}
             subtitle="Custom meme configurations"
           />
-          <div className="px-5 space-y-2">
+          <div className="px-5 lg:px-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {userPlaylists.map((pl) => {
               const plTracks = pl.trackIds
                 .map((id) => MOCK_TRACKS.find((t) => t.id === id))

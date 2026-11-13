@@ -72,7 +72,7 @@ export const HomeScreen: React.FC = () => {
       {/* ─────────────────────────────────────────────────────────────
           1. HERO CINEMATIC BANNER (Image 1 Structure)
          ───────────────────────────────────────────────────────────── */}
-      <section className="relative w-full h-[44vh] min-h-[340px] max-h-[420px] overflow-hidden select-none bg-surface">
+      <section className="relative w-full h-[44vh] min-h-[340px] max-h-[420px] md:h-[48vh] md:max-h-[460px] lg:h-[50vh] lg:max-h-[480px] lg:rounded-3xl lg:mt-3 overflow-hidden select-none bg-surface shadow-2xl">
         {/* Hero Background Image */}
         <div className="absolute inset-0">
           <img
@@ -89,10 +89,10 @@ export const HomeScreen: React.FC = () => {
           <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent pointer-events-none" />
         </div>
 
-        {/* Top Floating App Bar */}
+        {/* Top Floating App Bar (Visible on mobile/tablet; on desktop sidebar handles nav) */}
         <header className="relative z-20 flex items-center justify-between px-5 pt-3">
           {/* Left: MemeBox Logo badge */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 lg:invisible">
             <div className="w-9 h-9 rounded-2xl bg-black/45 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg active:scale-95 transition-transform">
               <span className="text-white text-base font-black tracking-tighter">
                 ▶
@@ -123,24 +123,24 @@ export const HomeScreen: React.FC = () => {
         </header>
 
         {/* Hero Bottom Overlay: "Continue" + Title + Play Pill */}
-        <div className="absolute bottom-4 left-0 right-0 px-5 z-20">
+        <div className="absolute bottom-4 lg:bottom-7 left-0 right-0 px-5 lg:px-8 z-20">
           <p className="text-xs font-semibold text-slate-300 drop-shadow-sm tracking-wide">
             Continue
           </p>
 
-          <h2 className="text-lg sm:text-xl font-extrabold text-white mt-0.5 leading-snug drop-shadow-md line-clamp-2">
+          <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-white mt-0.5 leading-snug drop-shadow-md line-clamp-2">
             {heroTrack.title}{' '}
-            <span className="text-slate-300 font-medium text-xs sm:text-sm">
+            <span className="text-slate-300 font-medium text-xs sm:text-base">
               - {heroTrack.origin}
             </span>
           </h2>
 
-          <div className="mt-3">
+          <div className="mt-3 lg:mt-4">
             <button
               onClick={handleHeroPlay}
-              className="inline-flex items-center gap-2 bg-[#E2E8F0] hover:bg-white text-black font-extrabold text-xs px-5 py-2 rounded-full shadow-2xl transition-all duration-150 active:scale-95"
+              className="inline-flex items-center gap-2 bg-[#E2E8F0] hover:bg-white text-black font-extrabold text-xs lg:text-sm px-5 py-2 lg:px-7 lg:py-2.5 rounded-full shadow-2xl transition-all duration-150 active:scale-95"
             >
-              <Play className="w-3.5 h-3.5 fill-black" />
+              <Play className="w-3.5 h-3.5 lg:w-4 lg:h-4 fill-black" />
               <span>Play</span>
             </button>
           </div>

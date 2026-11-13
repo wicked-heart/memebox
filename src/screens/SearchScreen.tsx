@@ -185,7 +185,7 @@ export const SearchScreen: React.FC = () => {
                     title={`Playlists (${filteredCollections.length})`}
                     subtitle={`Curated collections matching "${query}"`}
                   />
-                  <div className="px-5 space-y-2">
+                  <div className="px-5 lg:px-2 grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     {filteredCollections.map((col) => (
                       <div
                         key={col.id}
