@@ -28,8 +28,8 @@ export const AppLayout: React.FC = () => {
         </main>
 
         {/* Mobile & Tablet Bottom Player & Floating Translucent Nav (< 1024px) */}
-        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 pointer-events-none">
-          <div className="w-full max-w-md md:max-w-xl mx-auto pointer-events-auto flex flex-col bg-gradient-to-t from-background via-background/85 to-transparent pt-1">
+        <div className="lg:hidden fixed bottom-0 left-0 right-0 z-30 pointer-events-none pb-safe">
+          <div className="w-full max-w-md md:max-w-xl mx-auto pointer-events-auto flex flex-col bg-transparent">
             <MiniPlayer />
             <BottomNav />
           </div>

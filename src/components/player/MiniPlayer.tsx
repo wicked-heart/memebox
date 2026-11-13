@@ -19,7 +19,7 @@ export const MiniPlayer: React.FC = () => {
   return (
     <div
       onClick={openNowPlaying}
-      className="relative mx-3 mb-2 h-14 bg-[#141822]/95 backdrop-blur-xl border border-white/10 hover:border-white/20 rounded-2xl flex items-center px-3 gap-3 shadow-2xl cursor-pointer transition-all duration-200 active:scale-99 select-none"
+      className="relative mx-3 mb-2 h-14 bg-[#141822]/70 backdrop-blur-2xl border border-white/15 hover:border-white/25 rounded-2xl flex items-center px-3 gap-3 shadow-[0_8px_32px_rgba(0,0,0,0.5),inset_0_1px_1px_rgba(255,255,255,0.15)] cursor-pointer transition-all duration-200 active:scale-99 select-none"
     >
       <MemeArtwork
         emoji={currentTrack.emoji}

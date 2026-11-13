@@ -106,8 +106,8 @@ export const BottomNav: React.FC = () => {
 
   return (
     <div className="w-full px-4 pb-3 pt-1 select-none pointer-events-auto">
-      {/* Floating Translucent Pill Dock */}
-      <nav className="relative h-14 bg-[#12151D]/75 backdrop-blur-2xl border border-white/10 rounded-full flex items-center justify-between px-2 shadow-[0_12px_36px_rgba(0,0,0,0.6)]">
+      {/* Apple-Style Liquid Glass Floating Pill Dock */}
+      <nav className="relative h-14 bg-[#141824]/40 backdrop-blur-3xl backdrop-saturate-[190%] border border-white/20 rounded-full flex items-center justify-between px-2 shadow-[0_12px_40px_rgba(0,0,0,0.55),inset_0_1px_1px_rgba(255,255,255,0.25)]">
         {tabs.map(({ to, label, renderIcon }) => {
           const isActive = activeTab === to;
 
@@ -119,11 +119,11 @@ export const BottomNav: React.FC = () => {
               title={label}
             >
               <div className="relative w-14 h-9 flex items-center justify-center">
-                {/* Smooth Animated Sliding Pill Indicator */}
+                {/* Apple-Style Sliding Glass Lens Indicator */}
                 {isActive && (
                   <motion.div
                     layoutId="bottomNavSliderPill"
-                    className="absolute inset-0 bg-white/15 rounded-full shadow-inner"
+                    className="absolute inset-0 bg-white/20 backdrop-blur-md rounded-full border border-white/25 shadow-[0_2px_10px_rgba(0,0,0,0.3),inset_0_1px_1px_rgba(255,255,255,0.45)]"
                     transition={{
                       type: 'spring',
                       stiffness: 450,
@@ -135,10 +135,10 @@ export const BottomNav: React.FC = () => {
 
                 {/* Tab Icon */}
                 <div
-                  className={`relative z-10 flex items-center justify-center transition-colors duration-200 ${
+                  className={`relative z-10 flex items-center justify-center transition-all duration-200 ${
                     isActive
-                      ? 'text-white scale-105'
-                      : 'text-white/60 group-hover:text-white/90 group-active:scale-95'
+                      ? 'text-white scale-105 filter drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)]'
+                      : 'text-white/70 group-hover:text-white group-active:scale-95'
                   }`}
                 >
                   {renderIcon(isActive)}
