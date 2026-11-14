@@ -1,12 +1,37 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,300;0,400;0,500;0,700;0,900;1,400;1,700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+@font-face {
+  font-family: 'YouTube Sans';
+  font-style: normal;
+  font-weight: 300 900;
+  src: local('YouTube Sans'), local('YouTubeSans-Medium'), local('YouTubeSans-Bold'), local('Roboto');
+}
+
 :root {
-  --app-bg: #0b0e14;
-  --app-surface: #131722;
-  --app-card: #1b2234;
-  --app-border: #273148;
+  --app-bg: #000000;
+  --app-surface: #0d0d0d;
+  --app-card: #141414;
+  --app-border: #222222;
+}
+
+/* Globally hide all scrollbars across all elements, window, and browsers while preserving smooth scrolling */
+*::-webkit-scrollbar,
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+#root::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+* {
+  -ms-overflow-style: none !important; /* IE and Edge */
+  scrollbar-width: none !important; /* Firefox */
 }
 
 /* Mobile viewport adjustments */
@@ -16,19 +41,28 @@ html, body, #root {
   margin: 0;
   padding: 0;
   background-color: var(--app-bg);
+  font-family: 'YouTube Sans', Roboto, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
 }
 
-/* Hide scrollbars for native mobile feel while retaining touch scrolling */
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+/* Hide scrollbars utility class */
 .no-scrollbar::-webkit-scrollbar {
-  display: none;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 .no-scrollbar {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
 }
 
 /* Safe Area Inset Utility Classes */

@@ -10,7 +10,7 @@ import { AddToPlaylistModal } from '../common/AddToPlaylistModal';
 
 export const AppLayout: React.FC = () => {
   return (
-    <div className="flex bg-[#06080D] min-h-screen text-slate-100 antialiased overflow-x-hidden">
+    <div className="flex bg-black min-h-screen text-slate-100 antialiased overflow-x-hidden">
       {/* ─────────────────────────────────────────────────────────────
           1. DESKTOP SIDEBAR (Visible on laptops & desktops >= 1024px)
          ───────────────────────────────────────────────────────────── */}
@@ -19,7 +19,7 @@ export const AppLayout: React.FC = () => {
       {/* ─────────────────────────────────────────────────────────────
           2. MAIN CONTENT AREA (Responsive across mobile, tablet, desktop)
          ───────────────────────────────────────────────────────────── */}
-      <div className="flex-1 flex flex-col min-w-0 min-h-screen relative">
+      <div className="flex-1 flex flex-col min-w-0 min-h-screen relative bg-black">
         {/* Main scrollable view */}
         <main className="flex-1 overflow-y-auto no-scrollbar pb-24 lg:pb-28 pt-safe">
           <div className="w-full max-w-md md:max-w-2xl lg:max-w-6xl mx-auto transition-all duration-300">

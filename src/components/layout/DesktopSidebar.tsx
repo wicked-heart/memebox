@@ -1,6 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
-import { Home, Compass, Search, Library, Dices, Plus, Heart, Sparkles } from 'lucide-react';
+import { Home, Compass, Search, Library, Settings, Dices, Plus, Heart, Sparkles } from 'lucide-react';
 import { usePlayerStore } from '../../stores/usePlayerStore';
 import { MOCK_TRACKS } from '../../data/mockMemes';
 
@@ -15,13 +15,13 @@ export const DesktopSidebar: React.FC = () => {
 
   const navLinks = [
     { to: '/', label: 'Home', icon: Home },
-    { to: '/explore', label: 'Explore', icon: Compass },
     { to: '/search', label: 'Search', icon: Search },
     { to: '/library', label: 'Your Library', icon: Library },
+    { to: '/settings', label: 'Settings', icon: Settings },
   ];
 
   return (
-    <aside className="hidden lg:flex w-64 flex-col bg-[#0D1017] border-r border-white/10 h-screen sticky top-0 p-5 flex-shrink-0 select-none z-30 justify-between">
+    <aside className="hidden lg:flex w-64 flex-col bg-black border-r border-[#1C1C1C] h-screen sticky top-0 p-5 flex-shrink-0 select-none z-30 justify-between">
       <div className="space-y-6">
         {/* App Logo */}
         <div

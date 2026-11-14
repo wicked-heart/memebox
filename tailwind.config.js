@@ -8,13 +8,13 @@ export default {
   theme: {
     extend: {
       colors: {
-        background: '#0b0e14',
-        surface: '#131722',
+        background: '#000000',
+        surface: '#0d0d0d',
         card: {
-          DEFAULT: '#1b2234',
-          hover: '#242c42',
+          DEFAULT: '#141414',
+          hover: '#1e1e1e',
         },
-        border: '#273148',
+        border: '#222222',
         neon: {
           purple: '#8b5cf6',
           'purple-glow': '#a78bfa',
@@ -27,10 +27,12 @@ export default {
       },
       fontFamily: {
         sans: [
+          '"YouTube Sans"',
+          'Roboto',
+          'system-ui',
           '-apple-system',
           'BlinkMacSystemFont',
           '"Segoe UI"',
-          'Roboto',
           'Helvetica',
           'Arial',
           'sans-serif',

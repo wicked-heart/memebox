@@ -9,6 +9,7 @@ import { ExploreScreen } from './screens/ExploreScreen';
 import { SearchScreen } from './screens/SearchScreen';
 import { LibraryScreen } from './screens/LibraryScreen';
 import { PlaylistScreen } from './screens/PlaylistScreen';
+import { SettingsScreen } from './screens/SettingsScreen';
 import { usePlayerStore } from './stores/usePlayerStore';
 
 const AndroidBackHandler: React.FC = () => {
@@ -27,7 +28,7 @@ const AndroidBackHandler: React.FC = () => {
 
     // Configure status bar for Android
     StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
-    StatusBar.setBackgroundColor({ color: '#0B0E14' }).catch(() => {});
+    StatusBar.setBackgroundColor({ color: '#000000' }).catch(() => {});
 
     // Hardware back button handler
     const backListener = CapApp.addListener('backButton', () => {
@@ -70,6 +71,7 @@ export const App: React.FC = () => {
           <Route path="explore" element={<ExploreScreen />} />
           <Route path="search" element={<SearchScreen />} />
           <Route path="library" element={<LibraryScreen />} />
+          <Route path="settings" element={<SettingsScreen />} />
           <Route path="playlist/:id" element={<PlaylistScreen />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

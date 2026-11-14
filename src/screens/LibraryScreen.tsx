@@ -1,25 +1,162 @@
 import React, { useState, useMemo } from 'react';
-import { Plus, Play, DownloadCloud, Heart } from 'lucide-react';
-import { MOCK_TRACKS } from '../data/mockMemes';
+import { useNavigate } from 'react-router-dom';
+import { Search, Plus, MoreVertical, X, Play, Shuffle, Trash2 } from 'lucide-react';
+import { MOCK_TRACKS, MOCK_COLLECTIONS } from '../data/mockMemes';
 import { usePlayerStore } from '../stores/usePlayerStore';
-import { SectionHeader } from '../components/common/SectionHeader';
-import { TrackRow } from '../components/common/TrackRow';
+
+interface LibraryRowItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  isCustom?: boolean;
+  thumbnail: React.ReactNode;
+  trackIds: string[];
+}
 
 export const LibraryScreen: React.FC = () => {
-  const { likedTrackIds, savedTrackIds, userPlaylists, createPlaylist, playTrack } = usePlayerStore();
-  const [activeFilter, setActiveFilter] = useState<'all' | 'playlists' | 'liked' | 'saved'>('all');
+  const navigate = useNavigate();
+  const { likedTrackIds, userPlaylists, createPlaylist, playTrack, toggleShuffle } = usePlayerStore();
+
+  const [isSearching, setIsSearching] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const [isCreating, setIsCreating] = useState(false);
   const [newTitle, setNewTitle] = useState('');
+  const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
+  const [sortAlpha, setSortAlpha] = useState(false);
 
+  // User liked tracks
   const likedTracks = useMemo(
     () => MOCK_TRACKS.filter((t) => likedTrackIds.includes(t.id)),
     [likedTrackIds]
   );
 
-  const savedTracks = useMemo(
-    () => MOCK_TRACKS.filter((t) => savedTrackIds.includes(t.id)),
-    [savedTrackIds]
+  // Collections for Hindi and Others
+  const hindiCollection = useMemo(
+    () => MOCK_COLLECTIONS.find((c) => c.id === 'col_hindi') || MOCK_COLLECTIONS[0],
+    []
   );
+
+  const othersCollection = useMemo(
+    () => MOCK_COLLECTIONS.find((c) => c.id === 'col_others') || MOCK_COLLECTIONS[1],
+    []
+  );
+
+  // Built-in and user playlists mapped to clean rows
+  const allLibraryItems = useMemo<LibraryRowItem[]>(() => {
+    const items: LibraryRowItem[] = [
+      {
+        id: 'liked',
+        title: 'Liked',
+        subtitle: `${likedTrackIds.length} tracks`,
+        trackIds: likedTrackIds,
+        thumbnail: (
+          <div className="w-full h-full bg-[#FBB5A5] flex items-center justify-center relative overflow-hidden">
+            {/* Stylized Japanese Sakura / Music Note Emblem */}
+            <svg
+              className="w-8 h-8"
+              viewBox="0 0 36 36"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              {/* Petals */}
+              <path
+                d="M18 4C14.5 4 13.5 9.5 18 14.5C22.5 9.5 21.5 4 18 4Z"
+                fill="#D83A52"
+              />
+              <path
+                d="M28.5 11.5C26 8.5 21 11 19 16C25 15.5 29 13.5 28.5 11.5Z"
+                fill="#D83A52"
+              />
+              <path
+                d="M25.5 25.5C28 22 25 17.5 19 17C21.5 23 24 26 25.5 25.5Z"
+                fill="#D83A52"
+              />
+              <path
+                d="M10.5 25.5C12 26 14.5 23 17 17C11 17.5 8 22 10.5 25.5Z"
+                fill="#D83A52"
+              />
+              <path
+                d="M7.5 11.5C7 13.5 11 15.5 17 16C15 11 10 8.5 7.5 11.5Z"
+                fill="#D83A52"
+              />
+              {/* Musical note cutout in center */}
+              <circle cx="16" cy="19.5" r="2" fill="#FBB5A5" />
+              <path
+                d="M18 19.5V12.5C18 12.5 19.5 11.5 21 11.5"
+                stroke="#FBB5A5"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+        ),
+      },
+      {
+        id: hindiCollection.id,
+        title: 'Hindi',
+        subtitle: '59 tracks',
+        trackIds: hindiCollection.trackIds,
+        thumbnail: (
+          <img
+            src={hindiCollection.imageUrl || 'https://images.unsplash.com/photo-1518834107812-67b0b7c58434?w=300&auto=format&fit=crop&q=80'}
+            alt="Hindi"
+            className="w-full h-full object-cover"
+          />
+        ),
+      },
+      {
+        id: othersCollection.id,
+        title: 'Others',
+        subtitle: '34 tracks',
+        trackIds: othersCollection.trackIds,
+        thumbnail: (
+          <img
+            src={othersCollection.imageUrl || 'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?w=300&auto=format&fit=crop&q=80'}
+            alt="Others"
+            className="w-full h-full object-cover"
+          />
+        ),
+      },
+    ];
+
+    // User created custom playlists
+    userPlaylists.forEach((pl) => {
+      items.push({
+        id: pl.id,
+        title: pl.name,
+        subtitle: `${pl.trackIds.length} tracks`,
+        trackIds: pl.trackIds,
+        isCustom: true,
+        thumbnail: (
+          <div className="w-full h-full bg-[#18181A] border border-white/10 flex items-center justify-center text-2xl">
+            {pl.emoji || '🎵'}
+          </div>
+        ),
+      });
+    });
+
+    // Optional alphabetical sorting
+    if (sortAlpha) {
+      return [...items].sort((a, b) => a.title.localeCompare(b.title));
+    }
+
+    return items;
+  }, [likedTrackIds, hindiCollection, othersCollection, userPlaylists, sortAlpha]);
+
+  // Filtered by search query if search is open
+  const filteredItems = useMemo(() => {
+    if (!searchQuery.trim()) return allLibraryItems;
+    const q = searchQuery.toLowerCase().trim();
+    return allLibraryItems.filter(
+      (item) =>
+        item.title.toLowerCase().includes(q) ||
+        item.subtitle.toLowerCase().includes(q)
+    );
+  }, [allLibraryItems, searchQuery]);
+
+  const handleOpenItem = (item: LibraryRowItem) => {
+    navigate(`/playlist/${item.id}`);
+  };
 
   const handleCreatePlaylist = (e: React.FormEvent) => {
     e.preventDefault();
@@ -29,228 +166,220 @@ export const LibraryScreen: React.FC = () => {
     setIsCreating(false);
   };
 
-  const handlePlayLiked = () => {
-    if (likedTracks.length > 0) {
-      playTrack(likedTracks[0], likedTracks);
+  const handlePlayItem = (item: LibraryRowItem, shuffle = false) => {
+    const tracksToPlay = item.id === 'liked'
+      ? likedTracks
+      : item.trackIds
+          .map((id) => MOCK_TRACKS.find((t) => t.id === id))
+          .filter((t): t is typeof MOCK_TRACKS[0] => t !== undefined);
+
+    if (tracksToPlay.length > 0) {
+      if (shuffle) {
+        const randomIndex = Math.floor(Math.random() * tracksToPlay.length);
+        playTrack(tracksToPlay[randomIndex], tracksToPlay);
+        toggleShuffle();
+      } else {
+        playTrack(tracksToPlay[0], tracksToPlay);
+      }
     }
+    setActiveMenuId(null);
   };
 
   return (
-    <div className="space-y-4 pb-6">
-      <div className="flex items-center justify-between px-5 pt-3">
-        <div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Your Library</h1>
-          <p className="text-xs text-slate-400 mt-0.5">
-            Saved memes, custom playlists & liked clips
-          </p>
-        </div>
+    <div
+      onClick={() => setActiveMenuId(null)}
+      className="min-h-full pb-36 select-none bg-black"
+    >
+      {/* ─────────────────────────────────────────────────────────────
+          1. TOP APP BAR (Library Title + 3 Action Icons)
+          - Matching Search Screen scale and balanced inset (px-7 sm:px-8)
+         ───────────────────────────────────────────────────────────── */}
+      <header className="flex items-center justify-between px-7 sm:px-8 pt-11 sm:pt-12 pb-3">
+        <h1 className="text-[34px] sm:text-[38px] font-extrabold text-white tracking-tight leading-none">Library</h1>
 
-        <button
-          onClick={() => setIsCreating(true)}
-          className="w-9 h-9 rounded-full bg-neon-purple hover:bg-neon-purple/90 text-white flex items-center justify-center shadow-lg shadow-neon-purple/30 active:scale-95 transition-transform"
-          title="New Playlist"
-        >
-          <Plus className="w-5 h-5" />
-        </button>
-      </div>
-
-      {/* Filter Chips */}
-      <div className="flex gap-2 px-5 overflow-x-auto no-scrollbar py-1">
-        {[
-          { id: 'all', label: 'All' },
-          { id: 'playlists', label: 'Playlists' },
-          { id: 'liked', label: 'Liked Sounds' },
-          { id: 'saved', label: 'Saved' },
-        ].map((tab) => (
+        {/* Top 3 Action Icons from Reference: Search, Plus, Document-Arrow */}
+        <div className="flex items-center gap-4 text-white">
+          {/* 1. Search in Library */}
           <button
-            key={tab.id}
-            onClick={() => setActiveFilter(tab.id as typeof activeFilter)}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
-              activeFilter === tab.id
-                ? 'bg-neon-purple text-white'
-                : 'bg-card hover:bg-card-hover border border-border text-slate-300'
-            }`}
+            onClick={() => setIsSearching(!isSearching)}
+            className="p-1 text-white hover:text-neutral-300 transition-colors active:scale-95"
+            title="Search Playlists"
           >
-            {tab.label}
+            <Search className="w-5 h-5 stroke-[2.3]" />
           </button>
+
+          {/* 2. Create Playlist (+) */}
+          <button
+            onClick={() => setIsCreating(true)}
+            className="p-1 text-white hover:text-neutral-300 transition-colors active:scale-95"
+            title="New Playlist"
+          >
+            <Plus className="w-6 h-6 stroke-[2.3]" />
+          </button>
+
+          {/* 3. Document / Import / Sort */}
+          <button
+            onClick={() => setSortAlpha(!sortAlpha)}
+            className={`p-1 transition-colors active:scale-95 ${
+              sortAlpha ? 'text-[#FF2E63]' : 'text-white hover:text-neutral-300'
+            }`}
+            title={sortAlpha ? 'Sorted Alphabetically' : 'Sort Items'}
+          >
+            <svg
+              className="w-5 h-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <path d="m11 13 3 3-3 3" />
+              <path d="M7 16h7" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      {/* ─────────────────────────────────────────────────────────────
+          2. INLINE SEARCH (When toggled)
+         ───────────────────────────────────────────────────────────── */}
+      {isSearching && (
+        <div className="px-5 mb-3">
+          <div className="relative flex items-center h-11 bg-[#212121] rounded-full px-4 border border-transparent focus-within:border-white/20 transition-all shadow-inner">
+            <Search className="w-4 h-4 text-neutral-400 mr-2.5 flex-shrink-0" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search playlists in your library..."
+              autoFocus
+              className="w-full bg-transparent text-white placeholder-neutral-400 text-xs font-normal outline-none"
+            />
+            {searchQuery && (
+              <button
+                onClick={() => setSearchQuery('')}
+                className="p-0.5 text-neutral-400 hover:text-white"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* ─────────────────────────────────────────────────────────────
+          3. CLEAN & SIMPLE PLAYLIST LIST
+         ───────────────────────────────────────────────────────────── */}
+      <div className="mt-1 space-y-1">
+        {filteredItems.map((item) => (
+          <div
+            key={item.id}
+            onClick={() => handleOpenItem(item)}
+            className="relative flex items-center justify-between py-2 px-5 hover:bg-white/[0.04] active:bg-white/[0.08] transition-colors cursor-pointer group"
+          >
+            {/* Left: Thumbnail + Title + Subtitle */}
+            <div className="flex items-center gap-3.5 min-w-0 flex-1">
+              {/* 54px x 54px Rounded-Square Thumbnail */}
+              <div className="w-[54px] h-[54px] rounded-2xl flex-shrink-0 overflow-hidden shadow-sm flex items-center justify-center relative bg-neutral-900">
+                {item.thumbnail}
+              </div>
+
+              {/* Title & Track Count */}
+              <div className="min-w-0 flex-1">
+                <h3 className="text-[15.5px] font-bold text-white truncate leading-tight group-hover:text-slate-100">
+                  {item.title}
+                </h3>
+                <p className="text-xs text-neutral-400 font-medium truncate mt-1">
+                  {item.subtitle}
+                </p>
+              </div>
+            </div>
+
+            {/* Right: 3-dots Menu Button */}
+            <div className="relative">
+              <button
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveMenuId(activeMenuId === item.id ? null : item.id);
+                }}
+                className="p-2 text-neutral-400 hover:text-white rounded-full transition-colors flex-shrink-0"
+                title="Options"
+              >
+                <MoreVertical className="w-4 h-4" />
+              </button>
+
+              {/* 3-dots Dropdown Menu */}
+              {activeMenuId === item.id && (
+                <div
+                  onClick={(e) => e.stopPropagation()}
+                  className="absolute right-0 top-10 w-44 bg-[#1E1E20] border border-white/10 rounded-2xl shadow-2xl py-1.5 z-40 backdrop-blur-xl animate-in fade-in zoom-in-95 duration-100"
+                >
+                  <button
+                    onClick={() => handlePlayItem(item, false)}
+                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10 transition-colors"
+                  >
+                    <Play className="w-3.5 h-3.5 fill-white" />
+                    <span>Play</span>
+                  </button>
+                  <button
+                    onClick={() => handlePlayItem(item, true)}
+                    className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-white hover:bg-white/10 transition-colors"
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                    <span>Shuffle</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
         ))}
       </div>
 
-      {/* Liked Sounds Hero Banner */}
-      {(activeFilter === 'all' || activeFilter === 'liked') && (
-        <div className="px-5">
-          <div
-            className="relative h-32 rounded-3xl p-4 flex flex-col justify-between overflow-hidden shadow-xl border border-white/10"
-            style={{
-              background: 'linear-gradient(135deg, #FF5E3A, #8B5CF6)',
-            }}
-          >
-            <div className="flex items-start justify-between">
-              <div>
-                <h3 className="text-lg font-black text-white flex items-center gap-1.5 drop-shadow-sm">
-                  <Heart className="w-5 h-5 fill-white" />
-                  <span>Liked Sounds</span>
-                </h3>
-                <p className="text-xs text-white/80 font-medium mt-0.5">
-                  {likedTracks.length} favorite clips saved
-                </p>
-              </div>
-
-              <button
-                onClick={handlePlayLiked}
-                className="w-10 h-10 rounded-full bg-white hover:bg-slate-100 text-black flex items-center justify-center shadow-lg active:scale-90 transition-transform"
-                title="Play All Liked"
-              >
-                <Play className="w-4 h-4 fill-current ml-0.5" />
-              </button>
-            </div>
-
-            <span className="text-[10px] font-bold text-white/70">
-              Auto-synced with heart taps
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Offline Cache Indicator */}
-      {activeFilter === 'all' && (
-        <div className="px-5">
-          <div className="flex items-center justify-between p-3.5 bg-card border border-border rounded-2xl">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-neon-green/15 text-neon-green flex items-center justify-center">
-                <DownloadCloud className="w-5 h-5" />
-              </div>
-              <div>
-                <h4 className="text-xs font-bold text-white">Downloaded Sounds</h4>
-                <p className="text-[10px] text-slate-400">
-                  Pre-cached for offline troll operations
-                </p>
-              </div>
-            </div>
-            <span className="bg-border text-[9px] font-bold text-neon-green px-2 py-0.5 rounded-full">
-              Offline Ready
-            </span>
-          </div>
-        </div>
-      )}
-
-      {/* Inline Create Playlist Form */}
+      {/* ─────────────────────────────────────────────────────────────
+          4. CREATE NEW PLAYLIST MODAL
+         ───────────────────────────────────────────────────────────── */}
       {isCreating && (
-        <form onSubmit={handleCreatePlaylist} className="mx-5 p-3.5 bg-card border border-neon-purple rounded-2xl space-y-2.5">
-          <h4 className="text-xs font-bold text-white">Create New Playlist</h4>
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={newTitle}
-              onChange={(e) => setNewTitle(e.target.value)}
-              placeholder="e.g. 2 AM Troll Arsenal"
-              autoFocus
-              className="flex-1 bg-surface border border-border rounded-xl px-3 py-2 text-xs text-white outline-none focus:border-neon-purple"
-            />
-            <button
-              type="submit"
-              className="bg-neon-purple text-white px-3.5 py-2 rounded-xl text-xs font-bold hover:bg-neon-purple/90"
-            >
-              Save
-            </button>
-            <button
-              type="button"
-              onClick={() => setIsCreating(false)}
-              className="px-2 text-slate-400 hover:text-white text-xs"
-            >
-              Cancel
-            </button>
-          </div>
-        </form>
-      )}
-
-      {/* User Playlists */}
-      {(activeFilter === 'all' || activeFilter === 'playlists') && (
-        <div>
-          <SectionHeader
-            title={`Your Playlists (${userPlaylists.length})`}
-            subtitle="Custom meme configurations"
-          />
-          <div className="px-5 lg:px-2 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {userPlaylists.map((pl) => {
-              const plTracks = pl.trackIds
-                .map((id) => MOCK_TRACKS.find((t) => t.id === id))
-                .filter((t): t is typeof MOCK_TRACKS[0] => t !== undefined);
-
-              return (
-                <div
-                  key={pl.id}
-                  onClick={() => {
-                    if (plTracks.length > 0) playTrack(plTracks[0], plTracks);
-                  }}
-                  className="flex items-center justify-between p-3 bg-card border border-border rounded-2xl cursor-pointer hover:border-neon-purple/50 transition-colors"
+        <div
+          onClick={() => setIsCreating(false)}
+          className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-5 z-50 animate-in fade-in duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm bg-[#1A1A1E] border border-white/15 rounded-3xl p-5 shadow-2xl space-y-4"
+          >
+            <h3 className="text-lg font-bold text-white">New Playlist</h3>
+            <form onSubmit={handleCreatePlaylist} className="space-y-4">
+              <input
+                type="text"
+                value={newTitle}
+                onChange={(e) => setNewTitle(e.target.value)}
+                placeholder="Playlist name"
+                autoFocus
+                className="w-full bg-[#26262B] border border-white/10 rounded-xl px-4 py-3 text-sm text-white placeholder-neutral-500 outline-none focus:border-white/30"
+              />
+              <div className="flex justify-end gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setIsCreating(false)}
+                  className="px-4 py-2 rounded-full text-xs font-semibold text-neutral-400 hover:text-white transition-colors"
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl w-10 h-10 rounded-xl bg-surface flex items-center justify-center">
-                      {pl.emoji}
-                    </span>
-                    <div>
-                      <h4 className="text-xs font-bold text-white">{pl.name}</h4>
-                      <p className="text-[10px] text-slate-400">
-                        {pl.trackIds.length} sounds
-                      </p>
-                    </div>
-                  </div>
-
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (plTracks.length > 0) playTrack(plTracks[0], plTracks);
-                    }}
-                    className="p-2 rounded-full text-neon-purple hover:bg-surface"
-                  >
-                    <Play className="w-4 h-4 fill-current" />
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Liked Tracks List */}
-      {(activeFilter === 'liked' || (activeFilter === 'all' && likedTracks.length > 0)) && (
-        <div>
-          <SectionHeader
-            title={`Liked Clips (${likedTracks.length})`}
-            subtitle="Your hall of fame"
-          />
-          <div className="space-y-0.5">
-            {likedTracks.map((track) => (
-              <TrackRow
-                key={track.id}
-                track={track}
-                onSelect={() => playTrack(track, likedTracks)}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Saved Tracks List */}
-      {(activeFilter === 'saved' || (activeFilter === 'all' && savedTracks.length > 0)) && (
-        <div>
-          <SectionHeader
-            title={`Saved for Later (${savedTracks.length})`}
-            subtitle="Audio bookmarks"
-          />
-          <div className="space-y-0.5">
-            {savedTracks.map((track) => (
-              <TrackRow
-                key={track.id}
-                track={track}
-                onSelect={() => playTrack(track, savedTracks)}
-              />
-            ))}
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={!newTitle.trim()}
+                  className="px-5 py-2 rounded-full bg-white hover:bg-neutral-200 text-black text-xs font-bold transition-colors disabled:opacity-40"
+                >
+                  Create
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
     </div>
   );
 };
-

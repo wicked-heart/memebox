@@ -8,12 +8,25 @@ import { TrackRow } from '../components/common/TrackRow';
 export const PlaylistScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { playTrack, toggleShuffle } = usePlayerStore();
+  const { playTrack, toggleShuffle, likedTrackIds } = usePlayerStore();
 
-  const collection = useMemo(
-    () => MOCK_COLLECTIONS.find((c) => c.id === id) || MOCK_COLLECTIONS[0],
-    [id]
-  );
+  const collection = useMemo(() => {
+    if (id === 'liked') {
+      return {
+        id: 'liked',
+        name: 'Liked',
+        description: 'All your favorite saved meme sounds and tracks.',
+        curator: 'You',
+        emoji: '🌸',
+        startColor: '#F8A896',
+        endColor: '#D83A52',
+        likesCount: `${likedTrackIds.length}`,
+        imageUrl: '',
+        trackIds: likedTrackIds,
+      };
+    }
+    return MOCK_COLLECTIONS.find((c) => c.id === id) || MOCK_COLLECTIONS[0];
+  }, [id, likedTrackIds]);
 
   const tracks = useMemo(
     () =>

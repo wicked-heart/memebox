@@ -15,7 +15,6 @@ export const MemeArtwork: React.FC<MemeArtworkProps> = ({
   imageUrl,
   size = 'md',
   className = '',
-  showGlow = false,
 }) => {
   const [imgError, setImgError] = useState(false);
 
@@ -30,10 +29,11 @@ export const MemeArtwork: React.FC<MemeArtworkProps> = ({
 
   return (
     <div
-      className={`relative flex items-center justify-center flex-shrink-0 border border-white/10 select-none overflow-hidden ${sizeClasses[size]} ${className}`}
+      className={`relative flex items-center justify-center flex-shrink-0 select-none overflow-hidden ${sizeClasses[size]} ${className}`}
       style={{
-        background: `linear-gradient(135deg, ${accentColor}, #1B2234)`,
-        boxShadow: showGlow ? `0 12px 32px -8px ${accentColor}80` : undefined,
+        background: hasImage
+          ? '#10121A'
+          : `linear-gradient(135deg, ${accentColor}, #1B2234)`,
       }}
     >
       {hasImage ? (
@@ -49,4 +49,3 @@ export const MemeArtwork: React.FC<MemeArtworkProps> = ({
     </div>
   );
 };
-

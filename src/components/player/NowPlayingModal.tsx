@@ -85,18 +85,27 @@ export const NowPlayingModal: React.FC = () => {
         </button>
       </div>
 
-      {/* Hero Artwork */}
+      {/* Hero Artwork - Clean borderless picture */}
       <div className="my-auto flex flex-col items-center">
-        <div
-          className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-4xl border border-white/20 shadow-2xl flex items-center justify-center overflow-hidden transition-all duration-300"
-          style={{
-            background: `linear-gradient(135deg, ${currentTrack.accentColor}, #1B2234)`,
-            boxShadow: `0 24px 60px -12px ${currentTrack.accentColor}80`,
-          }}
-        >
-          <span className="text-8xl filter drop-shadow-lg transform transition-transform hover:scale-105 duration-200">
-            {currentTrack.emoji}
-          </span>
+        <div className="relative w-64 h-64 sm:w-72 sm:h-72 rounded-3xl sm:rounded-4xl shadow-2xl flex items-center justify-center overflow-hidden transition-all duration-300 bg-surface">
+          {currentTrack.imageUrl ? (
+            <img
+              src={currentTrack.imageUrl}
+              alt={currentTrack.title}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div
+              className="w-full h-full flex items-center justify-center"
+              style={{
+                background: `linear-gradient(135deg, ${currentTrack.accentColor}, #1B2234)`,
+              }}
+            >
+              <span className="text-8xl filter drop-shadow-lg transform transition-transform hover:scale-105 duration-200">
+                {currentTrack.emoji}
+              </span>
+            </div>
+          )}
 
           {/* Bottom Tagline Ribbon */}
           <div className="absolute bottom-0 inset-x-0 bg-black/60 backdrop-blur-sm px-4 py-2 text-center">

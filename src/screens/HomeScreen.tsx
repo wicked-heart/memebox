@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play, MoreVertical, Compass, Sparkles, Dices, ChevronRight } from 'lucide-react';
+import { Play, MoreVertical, Compass, Sparkles, ChevronRight } from 'lucide-react';
 import { MOCK_COLLECTIONS, MOCK_TRACKS, MOCK_CATEGORIES } from '../data/mockMemes';
 import { usePlayerStore } from '../stores/usePlayerStore';
 import { SectionHeader } from '../components/common/SectionHeader';
@@ -62,85 +62,92 @@ export const HomeScreen: React.FC = () => {
     playTrack(heroTrack, MOCK_TRACKS);
   };
 
-  const handleChaosShuffle = () => {
-    const randomTrack = MOCK_TRACKS[Math.floor(Math.random() * MOCK_TRACKS.length)];
-    playTrack(randomTrack, MOCK_TRACKS);
-  };
-
   return (
     <div className="min-h-full pb-8">
       {/* ─────────────────────────────────────────────────────────────
-          1. HERO CINEMATIC BANNER (Image 1 Structure)
+          1. HERO CINEMATIC BANNER (Image 1 & 2 Structure)
+             - Smooth fading on BOTH the top and bottom sections
          ───────────────────────────────────────────────────────────── */}
-      <section className="relative w-full h-[44vh] min-h-[340px] max-h-[420px] md:h-[48vh] md:max-h-[460px] lg:h-[50vh] lg:max-h-[480px] lg:rounded-3xl lg:mt-3 overflow-hidden select-none bg-surface shadow-2xl">
-        {/* Hero Background Image */}
+      <section className="relative w-full h-[46vh] min-h-[360px] max-h-[440px] md:h-[48vh] md:max-h-[460px] lg:h-[50vh] lg:max-h-[480px] lg:rounded-3xl lg:mt-3 overflow-hidden select-none bg-black">
+        {/* Hero Background Image with Top and Bottom Gradient Fades */}
         <div className="absolute inset-0">
           <img
             src={
               heroTrack.imageUrl ||
-              'https://images.unsplash.com/photo-1518834107812-67b0b7c58434?w=800&auto=format&fit=crop&q=80'
+              'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=1000&auto=format&fit=crop&q=80'
             }
             alt={heroTrack.title}
-            className="w-full h-full object-cover object-center filter brightness-[0.82] contrast-[1.08] scale-105"
+            className="w-full h-full object-cover object-center filter brightness-[0.78] contrast-[1.05]"
           />
-          {/* Top subtle vignette */}
-          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-transparent to-transparent h-28 pointer-events-none" />
-          {/* Bottom gradient fade seamlessly melting into page background (#0B0E14) */}
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/80 to-transparent pointer-events-none" />
+
+          {/* TOP FADE: Smooth fade from pure black at the top down into the image */}
+          <div className="absolute top-0 inset-x-0 h-44 bg-gradient-to-b from-black via-black/80 to-transparent pointer-events-none z-10" />
+
+          {/* BOTTOM FADE: Deep smooth fade from the middle into pure pitch black at the bottom */}
+          <div className="absolute bottom-0 inset-x-0 h-64 bg-gradient-to-t from-black via-black/90 via-black/50 to-transparent pointer-events-none z-10" />
+
+          {/* Subtle cinematic vignette */}
+          <div className="absolute inset-0 bg-black/15 pointer-events-none z-10" />
         </div>
 
-        {/* Top Floating App Bar (Visible on mobile/tablet; on desktop sidebar handles nav) */}
-        <header className="relative z-20 flex items-center justify-between px-5 pt-3">
-          {/* Left: MemeBox Logo badge */}
-          <div className="flex items-center gap-2 lg:invisible">
-            <div className="w-9 h-9 rounded-2xl bg-black/45 backdrop-blur-md border border-white/20 flex items-center justify-center shadow-lg active:scale-95 transition-transform">
-              <span className="text-white text-base font-black tracking-tighter">
-                ▶
-              </span>
-            </div>
+        {/* Top Floating App Bar: Moved down with generous space from top and corners */}
+        <header className="relative z-20 flex items-center justify-between px-9 sm:px-10 pt-12 sm:pt-13">
+          {/* Left: App Logo (Clean floating emblem matching reference) */}
+          <div
+            onClick={() => navigate('/')}
+            className="flex items-center cursor-pointer active:scale-95 transition-transform drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]"
+            title="MemeBox"
+          >
+            <svg
+              className="w-7 h-7 text-white"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+            >
+              <path
+                d="M6 3.8a2.2 2.2 0 0 0-3.3 1.9v12.6a2.2 2.2 0 0 0 3.3 1.9l11.5-6.3a2.2 2.2 0 0 0 0-3.8L6 3.8z"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="m9.5 9.2 4.2 2.8-4.2 2.8V9.2z"
+                fill="currentColor"
+              />
+            </svg>
           </div>
 
-          {/* Right: User Avatar / Action Shortcuts */}
-          <div className="flex items-center gap-2.5">
-            <button
-              onClick={handleChaosShuffle}
-              className="w-8 h-8 rounded-full bg-black/40 backdrop-blur-md border border-white/15 flex items-center justify-center text-slate-300 hover:text-white transition-colors"
-              title="Instant Chaos Shuffle"
-            >
-              <Dices className="w-4 h-4" />
-            </button>
-            <div
-              onClick={() => navigate('/library')}
-              className="w-8 h-8 rounded-full overflow-hidden border border-white/30 shadow-md cursor-pointer active:scale-95 transition-transform"
-            >
-              <img
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80"
-                alt="Profile"
-                className="w-full h-full object-cover"
-              />
-            </div>
+          {/* Right: User's Profile Picture */}
+          <div
+            onClick={() => navigate('/library')}
+            className="w-8 h-8 rounded-full overflow-hidden border border-white/40 shadow-lg cursor-pointer active:scale-95 transition-transform"
+            title="Profile"
+          >
+            <img
+              src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80"
+              alt="Profile"
+              className="w-full h-full object-cover"
+            />
           </div>
         </header>
 
-        {/* Hero Bottom Overlay: "Continue" + Title + Play Pill */}
-        <div className="absolute bottom-4 lg:bottom-7 left-0 right-0 px-5 lg:px-8 z-20">
-          <p className="text-xs font-semibold text-slate-300 drop-shadow-sm tracking-wide">
+        {/* Hero Bottom Overlay: "Continue" + Title + Play Pill (Overlaid on pure black bottom fade) */}
+        <div className="absolute bottom-4 lg:bottom-6 left-0 right-0 px-5 lg:px-7 z-20">
+          <p className="text-[13px] font-medium text-neutral-300 tracking-normal mb-1">
             Continue
           </p>
 
-          <h2 className="text-lg sm:text-2xl lg:text-3xl font-extrabold text-white mt-0.5 leading-snug drop-shadow-md line-clamp-2">
-            {heroTrack.title}{' '}
-            <span className="text-slate-300 font-medium text-xs sm:text-base">
-              - {heroTrack.origin}
-            </span>
+          <h2 className="text-[20px] sm:text-[23px] lg:text-[26px] font-bold text-white leading-tight line-clamp-2">
+            {heroTrack.title}
+            {heroTrack.origin ? ` - ${heroTrack.origin}` : ''}
           </h2>
 
-          <div className="mt-3 lg:mt-4">
+          <div className="mt-3">
             <button
               onClick={handleHeroPlay}
-              className="inline-flex items-center gap-2 bg-[#E2E8F0] hover:bg-white text-black font-extrabold text-xs lg:text-sm px-5 py-2 lg:px-7 lg:py-2.5 rounded-full shadow-2xl transition-all duration-150 active:scale-95"
+              className="inline-flex items-center gap-2 bg-[#D9D9D9] hover:bg-white text-black font-bold text-[13px] sm:text-[14px] px-5 py-1.5 rounded-full shadow-lg transition-all duration-150 active:scale-95"
             >
-              <Play className="w-3.5 h-3.5 lg:w-4 lg:h-4 fill-black" />
+              <Play className="w-3.5 h-3.5 fill-black" />
               <span>Play</span>
             </button>
           </div>
@@ -174,8 +181,8 @@ export const HomeScreen: React.FC = () => {
                     onClick={() => playTrack(track, MOCK_TRACKS)}
                     className="flex items-center gap-3 p-1.5 rounded-xl hover:bg-white/5 active:bg-white/10 transition-colors cursor-pointer group"
                   >
-                    {/* Thumbnail */}
-                    <div className="w-12 h-12 rounded-xl flex-shrink-0 overflow-hidden bg-surface border border-white/10 relative shadow-sm">
+                    {/* Thumbnail without colored or white border */}
+                    <div className="w-12 h-12 rounded-xl flex-shrink-0 overflow-hidden bg-surface relative shadow-sm">
                       {track.imageUrl ? (
                         <img
                           src={track.imageUrl}

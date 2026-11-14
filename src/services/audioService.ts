@@ -62,7 +62,6 @@ class AudioService {
   public play() {
     if (this.isPlaying) return;
     this.isPlaying = true;
-    this.playSynthesizedChime(660, 'sine', 0.1);
 
     const stepMs = 150;
     const stepSeconds = stepMs / 1000;
@@ -84,7 +83,6 @@ class AudioService {
 
   public pause() {
     this.isPlaying = false;
-    this.playSynthesizedChime(380, 'sine', 0.08);
     if (this.timer !== null) {
       clearInterval(this.timer);
       this.timer = null;

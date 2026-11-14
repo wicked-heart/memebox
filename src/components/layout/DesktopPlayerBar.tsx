@@ -65,7 +65,7 @@ export const DesktopPlayerBar: React.FC = () => {
   };
 
   return (
-    <footer className="hidden lg:flex fixed bottom-0 left-0 right-0 h-22 bg-[#0C0F17]/95 backdrop-blur-2xl border-t border-white/10 px-6 items-center justify-between z-40 select-none">
+    <footer className="hidden lg:flex fixed bottom-0 left-0 right-0 h-22 bg-black/95 backdrop-blur-2xl border-t border-[#1C1C1C] px-6 items-center justify-between z-40 select-none">
       {/* 1. Track Info (Left) */}
       <div className="flex items-center gap-3.5 w-[30%] min-w-0">
         <div
