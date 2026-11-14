@@ -149,14 +149,14 @@ export const HomeScreen: React.FC = () => {
 
       {/* ─────────────────────────────────────────────────────────────
           2. RECENTLY SECTION (Image 2 Structure)
-             - Neon pink vertical label on the left
+             - Neon pink vertical label aligned at the top-left
              - Multi-column horizontal carousel (3 stacked tracks per column)
          ───────────────────────────────────────────────────────────── */}
-      <section className="mt-2 select-none">
-        <div className="flex items-stretch">
-          {/* Vertical Neon Coral/Pink Sideways Label */}
-          <div className="flex-shrink-0 flex items-center justify-center pl-4 pr-1.5">
-            <span className="text-[#FF2E63] font-bold text-xs uppercase tracking-wider [writing-mode:vertical-rl] rotate-180 select-none drop-shadow-[0_0_8px_rgba(255,46,99,0.3)]">
+      <section className="mt-3 select-none">
+        <div className="flex items-start">
+          {/* Vertical Neon Coral/Pink Sideways Label aligned with top of first track */}
+          <div className="flex-shrink-0 pl-3.5 pr-1 pt-2.5 select-none">
+            <span className="text-[#FF2E63] font-semibold text-[14px] sm:text-[15px] tracking-normal [writing-mode:vertical-rl] rotate-180 inline-block leading-none drop-shadow-[0_0_10px_rgba(255,46,99,0.35)]">
               Recently
             </span>
           </div>
