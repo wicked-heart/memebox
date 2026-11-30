@@ -10,37 +10,26 @@ import { MemeTrack } from '../types';
 
 export const HomeScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { playTrack, recentlyPlayed, openAddToPlaylist, currentTrack } = usePlayerStore();
+  const { playTrack, recentlyPlayed, openAddToPlaylist, currentTrack, liveTracks } = usePlayerStore();
 
-  // Featured Hero Track (Image 1 style hero continue banner)
+  const allTracks = useMemo(() => {
+    if (liveTracks.length === 0) return MOCK_TRACKS;
+    const seen = new Set(MOCK_TRACKS.map((t) => t.audioUrl || t.id));
+    const extras = liveTracks.filter((t) => !seen.has(t.audioUrl || t.id));
+    return [...MOCK_TRACKS, ...extras];
+  }, [liveTracks]);
+
+  // Featured Hero Track (Top trending MyInstants India sound)
   const heroTrack = useMemo(() => {
-    return (
-      MOCK_TRACKS.find((t) => t.id === 'track_hero_hungama') ||
-      currentTrack ||
-      MOCK_TRACKS[0]
-    );
-  }, [currentTrack]);
+    return currentTrack || allTracks[0];
+  }, [currentTrack, allTracks]);
 
   // Image 2 style "Recently" tracks (columns of 3 tracks each)
   const recentColumns = useMemo(() => {
-    // Combine real recently played with curated iconic mock tracks so it's always rich
     const combinedTracks: MemeTrack[] = [...recentlyPlayed];
-    const fallbackIds = [
-      'track_bum_baa',
-      'track_burn_world',
-      'track_boshret_kheir',
-      'track_r_rajkumar',
-      'track_24k_magic',
-      'track_1',
-      'track_2',
-      'track_3',
-      'track_8',
-    ];
-
-    fallbackIds.forEach((id) => {
-      if (!combinedTracks.some((t) => t.id === id)) {
-        const found = MOCK_TRACKS.find((t) => t.id === id);
-        if (found) combinedTracks.push(found);
+    allTracks.forEach((t) => {
+      if (combinedTracks.length < 9 && !combinedTracks.some((r) => r.id === t.id)) {
+        combinedTracks.push(t);
       }
     });
 
@@ -51,15 +40,15 @@ export const HomeScreen: React.FC = () => {
       chunks.push(items.slice(i, i + 3));
     }
     return chunks;
-  }, [recentlyPlayed]);
+  }, [recentlyPlayed, allTracks]);
 
-  // Trending Collections for the "Trending Now" section (Image 2 style)
+  // Trending Collections for the "Trending Now" section
   const trendingCollections = useMemo(() => {
     return MOCK_COLLECTIONS.slice(0, 6);
   }, []);
 
   const handleHeroPlay = () => {
-    playTrack(heroTrack, MOCK_TRACKS);
+    playTrack(heroTrack, allTracks);
   };
 
   return (
@@ -92,29 +81,14 @@ export const HomeScreen: React.FC = () => {
 
         {/* Top Floating App Bar: Moved down with generous space from top and corners */}
         <header className="relative z-20 flex items-center justify-between px-9 sm:px-10 pt-12 sm:pt-13">
-          {/* Left: App Logo (Clean floating emblem matching reference) */}
-          <div
-            onClick={() => navigate('/')}
-            className="flex items-center cursor-pointer active:scale-95 transition-transform drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]"
-            title="MemeBox"
-          >
-            <svg
-              className="w-7 h-7 text-white"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-            >
-              <path
-                d="M6 3.8a2.2 2.2 0 0 0-3.3 1.9v12.6a2.2 2.2 0 0 0 3.3 1.9l11.5-6.3a2.2 2.2 0 0 0 0-3.8L6 3.8z"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="m9.5 9.2 4.2 2.8-4.2 2.8V9.2z"
-                fill="currentColor"
-              />
-            </svg>
+          {/* Left: App Logo (Static display only, non-clickable) */}
+          <div className="flex items-center pointer-events-none select-none drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)]">
+            <img
+              src="/logo.svg"
+              alt="MemeBox"
+              className="w-8 h-8 rounded-lg object-cover"
+              draggable={false}
+            />
           </div>
 
           {/* Right: User's Profile Picture */}
@@ -139,7 +113,6 @@ export const HomeScreen: React.FC = () => {
 
           <h2 className="text-[20px] sm:text-[23px] lg:text-[26px] font-bold text-white leading-tight line-clamp-2">
             {heroTrack.title}
-            {heroTrack.origin ? ` - ${heroTrack.origin}` : ''}
           </h2>
 
           <div className="mt-3">

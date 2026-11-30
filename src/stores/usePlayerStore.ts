@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { MOCK_TRACKS } from '../data/mockMemes';
 import { audioService } from '../services/audioService';
+import { fetchIndiaTrendingSounds } from '../services/myInstantsService';
 import { MemeTrack, RepeatMode, UserPlaylist } from '../types';
 
 const LIKED_STORAGE_KEY = 'memebox_liked_tracks';
@@ -42,9 +43,12 @@ interface PlayerStore {
   savedTrackIds: string[];
   recentlyPlayed: MemeTrack[];
   userPlaylists: UserPlaylist[];
+  liveTracks: MemeTrack[];
 
   // Actions
   playTrack: (track: MemeTrack, contextQueue?: MemeTrack[]) => void;
+  syncIndiaSounds: () => Promise<void>;
+  setVolume: (volumeZeroToOne: number) => void;
   togglePlay: () => void;
   pause: () => void;
   resume: () => void;
@@ -63,6 +67,15 @@ interface PlayerStore {
   openAddToPlaylist: (track: MemeTrack | null) => void;
 }
 
+function sanitizeTrack(track: MemeTrack): MemeTrack {
+  const fresh = MOCK_TRACKS.find((t) => t.id === track.id);
+  if (fresh) return fresh;
+  if (track.origin && track.origin.includes('myinstants.com')) {
+    return { ...track, origin: track.category || 'Meme Soundboard' };
+  }
+  return track;
+}
+
 const initialTrack = MOCK_TRACKS[0];
 
 export const usePlayerStore = create<PlayerStore>((set, get) => {
@@ -70,6 +83,9 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
   audioService.setListener({
     onTimeUpdate: (position) => {
       set({ position });
+    },
+    onDurationChange: (duration) => {
+      set({ duration });
     },
     onEnded: () => {
       const { repeatMode, nextTrack, seek } = get();
@@ -95,16 +111,29 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
     isQueueOpen: false,
     activePlaylistModalTrack: null,
 
-    likedTrackIds: getStoredJson<string[]>(LIKED_STORAGE_KEY, ['track_1', 'track_2', 'track_3', 'track_10']),
-    savedTrackIds: getStoredJson<string[]>(SAVED_STORAGE_KEY, ['track_4', 'track_6', 'track_8']),
-    recentlyPlayed: getStoredJson<MemeTrack[]>(RECENT_STORAGE_KEY, MOCK_TRACKS.slice(0, 5)),
+    likedTrackIds: getStoredJson<string[]>(LIKED_STORAGE_KEY, [
+      'mi_vine-boom-sound-70972',
+      'mi_fahhhhhhhhhhhhhh-3525',
+      'mi_are-baap-re-yaad-aya-20126',
+      'mi_aayein-meme-98363',
+    ]),
+    savedTrackIds: getStoredJson<string[]>(SAVED_STORAGE_KEY, [
+      'mi_among-us-role-reveal-sound-34956',
+      'mi_rizz-sound-effect-54189',
+    ]),
+    recentlyPlayed: getStoredJson<MemeTrack[]>(RECENT_STORAGE_KEY, MOCK_TRACKS.slice(0, 6)).map(sanitizeTrack),
+    liveTracks: [],
     userPlaylists: getStoredJson<UserPlaylist[]>(PLAYLISTS_STORAGE_KEY, [
       {
         id: 'pl_1',
         name: 'My 3 AM Brainrot',
-        description: 'Pure sonic anarchy for midnight insomnia',
+        description: 'Pure sonic anarchy from MyInstants India',
         emoji: '☣️',
-        trackIds: ['track_1', 'track_3', 'track_6'],
+        trackIds: [
+          'mi_fahhhhhhhhhhhhhh-3525',
+          'mi_chicken-tree-scream-26381',
+          'mi_vine-boom-sound-70972',
+        ],
         createdAt: Date.now() - 100000,
       },
       {
@@ -112,7 +141,11 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
         name: 'Discord Troll Arsenal',
         description: 'To play when someone unmutes in general',
         emoji: '🎧',
-        trackIds: ['track_2', 'track_5', 'track_14'],
+        trackIds: [
+          'mi_are-baap-re-yaad-aya-20126',
+          'mi_aayein-meme-98363',
+          'mi_among-us-role-reveal-sound-34956',
+        ],
         createdAt: Date.now() - 50000,
       },
     ]),
@@ -136,8 +169,27 @@ export const usePlayerStore = create<PlayerStore>((set, get) => {
         recentlyPlayed: updatedRecents,
       });
 
-      audioService.loadTrack(track.durationSeconds, 0);
+      audioService.loadTrack(track.durationSeconds, 0, track.audioUrl);
       audioService.play();
+    },
+
+    syncIndiaSounds: async () => {
+      try {
+        const [page1, page2] = await Promise.all([
+          fetchIndiaTrendingSounds(1),
+          fetchIndiaTrendingSounds(2).catch(() => []),
+        ]);
+        const merged = [...page1, ...page2];
+        if (merged.length > 0) {
+          set({ liveTracks: merged });
+        }
+      } catch {
+        // Offline or CORS-restricted environment; bundled MyInstants tracks remain active
+      }
+    },
+
+    setVolume: (volumeZeroToOne) => {
+      audioService.setVolume(volumeZeroToOne);
     },
 
     togglePlay: () => {

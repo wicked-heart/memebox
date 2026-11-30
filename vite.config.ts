@@ -13,6 +13,13 @@ export default defineConfig({
   server: {
     host: true,
     port: 3000,
+    proxy: {
+      '/api/myinstants': {
+        target: 'https://www.myinstants.com',
+        changeOrigin: true,
+        rewrite: (p) => p.replace(/^\/api\/myinstants/, ''),
+      },
+    },
   },
   build: {
     outDir: 'dist',

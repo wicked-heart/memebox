@@ -60,7 +60,12 @@ export const QueueDrawer: React.FC = () => {
                   )}
                 </span>
 
-                <MemeArtwork emoji={track.emoji} accentColor={track.accentColor} size="sm" />
+                <MemeArtwork
+                  emoji={track.emoji}
+                  accentColor={track.accentColor}
+                  imageUrl={track.imageUrl}
+                  size="sm"
+                />
 
                 <div className="min-w-0 flex-1">
                   <h4 className={`text-xs font-bold truncate ${isCurrent ? 'text-neon-purple-glow' : 'text-slate-100'}`}>

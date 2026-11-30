@@ -8,14 +8,20 @@ import { TrackRow } from '../components/common/TrackRow';
 export const PlaylistScreen: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { playTrack, toggleShuffle, likedTrackIds } = usePlayerStore();
+  const { playTrack, toggleShuffle, likedTrackIds, userPlaylists, liveTracks } = usePlayerStore();
+
+  const allTracks = useMemo(() => {
+    const seen = new Set(MOCK_TRACKS.map((t) => t.audioUrl || t.id));
+    const extras = liveTracks.filter((t) => !seen.has(t.audioUrl || t.id));
+    return [...MOCK_TRACKS, ...extras];
+  }, [liveTracks]);
 
   const collection = useMemo(() => {
     if (id === 'liked') {
       return {
         id: 'liked',
         name: 'Liked',
-        description: 'All your favorite saved meme sounds and tracks.',
+        description: 'All your favorite saved meme sounds from MyInstants.',
         curator: 'You',
         emoji: '🌸',
         startColor: '#F8A896',
@@ -25,15 +31,40 @@ export const PlaylistScreen: React.FC = () => {
         trackIds: likedTrackIds,
       };
     }
+
+    const userPl = userPlaylists.find((p) => p.id === id);
+    if (userPl) {
+      return {
+        id: userPl.id,
+        name: userPl.name,
+        description: userPl.description,
+        curator: 'You',
+        emoji: userPl.emoji || '🎵',
+        startColor: '#FF2E63',
+        endColor: '#7C3AED',
+        likesCount: `${userPl.trackIds.length}`,
+        imageUrl: '',
+        trackIds: userPl.trackIds,
+      };
+    }
+
+    if (id === 'col_india_trending' && liveTracks.length > 0) {
+      const base = MOCK_COLLECTIONS.find((c) => c.id === 'col_india_trending') || MOCK_COLLECTIONS[0];
+      return {
+        ...base,
+        trackIds: allTracks.map((t) => t.id),
+      };
+    }
+
     return MOCK_COLLECTIONS.find((c) => c.id === id) || MOCK_COLLECTIONS[0];
-  }, [id, likedTrackIds]);
+  }, [id, likedTrackIds, userPlaylists, liveTracks, allTracks]);
 
   const tracks = useMemo(
     () =>
       collection.trackIds
-        .map((tId) => MOCK_TRACKS.find((t) => t.id === tId))
+        .map((tId) => allTracks.find((t) => t.id === tId))
         .filter((t): t is typeof MOCK_TRACKS[0] => t !== undefined),
-    [collection]
+    [collection, allTracks]
   );
 
   const handlePlayAll = () => {
@@ -53,7 +84,7 @@ export const PlaylistScreen: React.FC = () => {
   return (
     <div className="space-y-4 pb-6">
       {/* Top Bar */}
-      <div className="flex items-center px-4 pt-3">
+      <div className="flex items-center px-5 pt-11 sm:pt-12">
         <button
           onClick={() => navigate(-1)}
           className="w-9 h-9 rounded-full bg-card hover:bg-card-hover border border-border flex items-center justify-center text-slate-300 hover:text-white transition-colors"

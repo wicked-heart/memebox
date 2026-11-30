@@ -62,6 +62,7 @@ export const TrackRow: React.FC<TrackRowProps> = ({
         <MemeArtwork
           emoji={track.emoji}
           accentColor={track.accentColor}
+          imageUrl={track.imageUrl}
           size="sm"
           showGlow={isCurrent && isPlaying}
         />

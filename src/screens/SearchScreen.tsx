@@ -1,8 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, X, History } from 'lucide-react';
 import { MOCK_COLLECTIONS, MOCK_TRACKS } from '../data/mockMemes';
 import { usePlayerStore } from '../stores/usePlayerStore';
+import { searchMyInstantsSounds } from '../services/myInstantsService';
+import { MemeTrack } from '../types';
 import { TrackRow } from '../components/common/TrackRow';
 
 interface SearchCategoryCard {
@@ -148,15 +150,41 @@ const RECENT_SEARCHES_KEY = 'memebox_recent_searches';
 
 export const SearchScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { playTrack } = usePlayerStore();
+  const { playTrack, liveTracks } = usePlayerStore();
   const [query, setQuery] = useState('');
+  const [remoteTracks, setRemoteTracks] = useState<MemeTrack[]>([]);
+
+  useEffect(() => {
+    const trimmed = query.trim();
+    if (trimmed.length < 2) {
+      setRemoteTracks([]);
+      return;
+    }
+
+    let cancelled = false;
+    const timeoutId = window.setTimeout(async () => {
+      try {
+        const results = await searchMyInstantsSounds(trimmed);
+        if (!cancelled) {
+          setRemoteTracks(results);
+        }
+      } catch {
+        if (!cancelled) setRemoteTracks([]);
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+    };
+  }, [query]);
 
   const [recentSearches, setRecentSearches] = useState<string[]>(() => {
     try {
       const stored = localStorage.getItem(RECENT_SEARCHES_KEY);
-      return stored ? JSON.parse(stored) : ['Chura Ke Dil Mera', 'Saree Ke Fall Sa', 'Vine Boom'];
+      return stored ? JSON.parse(stored) : ['FAHHHHHHHHHHHHHH', 'Vine Boom', 'Aayein'];
     } catch {
-      return ['Chura Ke Dil Mera', 'Saree Ke Fall Sa'];
+      return ['FAHHHHHHHHHHHHHH', 'Vine Boom'];
     }
   });
 
@@ -190,14 +218,25 @@ export const SearchScreen: React.FC = () => {
   const filteredTracks = useMemo(() => {
     if (!query.trim()) return [];
     const q = query.toLowerCase().trim();
-    return MOCK_TRACKS.filter(
+    const localPool = [...MOCK_TRACKS, ...liveTracks];
+    const localMatches = localPool.filter(
       (t) =>
         t.title.toLowerCase().includes(q) ||
         t.category.toLowerCase().includes(q) ||
         t.origin.toLowerCase().includes(q) ||
         t.tagline.toLowerCase().includes(q)
     );
-  }, [query]);
+    const seenAudio = new Set(localMatches.map((t) => t.audioUrl || t.id));
+    const merged = [...localMatches];
+    for (const r of remoteTracks) {
+      const key = r.audioUrl || r.id;
+      if (!seenAudio.has(key)) {
+        seenAudio.add(key);
+        merged.push(r);
+      }
+    }
+    return merged;
+  }, [query, liveTracks, remoteTracks]);
 
   const filteredCollections = useMemo(() => {
     if (!query.trim()) return [];

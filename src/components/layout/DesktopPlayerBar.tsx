@@ -26,6 +26,7 @@ export const DesktopPlayerBar: React.FC = () => {
     previousTrack,
     nextTrack,
     seek,
+    setVolume: setAudioVolume,
     isShuffle,
     toggleShuffle,
     repeatMode,
@@ -208,7 +209,11 @@ export const DesktopPlayerBar: React.FC = () => {
         {/* Volume Controls */}
         <div className="flex items-center gap-2 group">
           <button
-            onClick={() => setIsMuted(!isMuted)}
+            onClick={() => {
+              const nextMuted = !isMuted;
+              setIsMuted(nextMuted);
+              setAudioVolume(nextMuted ? 0 : volume / 100);
+            }}
             className="p-1.5 text-slate-400 hover:text-white transition-colors"
           >
             {isMuted || volume === 0 ? (
@@ -223,7 +228,9 @@ export const DesktopPlayerBar: React.FC = () => {
             max={100}
             value={isMuted ? 0 : volume}
             onChange={(e) => {
-              setVolume(parseInt(e.target.value));
+              const nextVol = parseInt(e.target.value, 10);
+              setVolume(nextVol);
+              setAudioVolume(nextVol / 100);
               if (isMuted) setIsMuted(false);
             }}
             className="w-20 h-1 bg-white/20 accent-[#FF2E63] rounded-full cursor-pointer"

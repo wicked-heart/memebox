@@ -62,6 +62,12 @@ const AndroidBackHandler: React.FC = () => {
 };
 
 export const App: React.FC = () => {
+  const syncIndiaSounds = usePlayerStore((s) => s.syncIndiaSounds);
+
+  useEffect(() => {
+    syncIndiaSounds();
+  }, [syncIndiaSounds]);
+
   return (
     <Router>
       <AndroidBackHandler />

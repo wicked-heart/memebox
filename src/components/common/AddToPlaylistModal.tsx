@@ -54,6 +54,7 @@ export const AddToPlaylistModal: React.FC = () => {
           <MemeArtwork
             emoji={activePlaylistModalTrack.emoji}
             accentColor={activePlaylistModalTrack.accentColor}
+            imageUrl={activePlaylistModalTrack.imageUrl}
             size="sm"
           />
           <div className="min-w-0 flex-1">

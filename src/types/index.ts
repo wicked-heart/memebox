@@ -12,6 +12,8 @@ export interface MemeTrack {
   accentColor: string;
   emoji: string;
   imageUrl?: string;
+  audioUrl?: string;
+  slug?: string;
   isTrending?: boolean;
   isBrainrot?: boolean;
 }

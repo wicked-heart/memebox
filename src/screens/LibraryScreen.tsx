@@ -15,7 +15,13 @@ interface LibraryRowItem {
 
 export const LibraryScreen: React.FC = () => {
   const navigate = useNavigate();
-  const { likedTrackIds, userPlaylists, createPlaylist, playTrack, toggleShuffle } = usePlayerStore();
+  const { likedTrackIds, userPlaylists, createPlaylist, playTrack, toggleShuffle, liveTracks } = usePlayerStore();
+
+  const allTracks = useMemo(() => {
+    const seen = new Set(MOCK_TRACKS.map((t) => t.audioUrl || t.id));
+    const extras = liveTracks.filter((t) => !seen.has(t.audioUrl || t.id));
+    return [...MOCK_TRACKS, ...extras];
+  }, [liveTracks]);
 
   const [isSearching, setIsSearching] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -30,14 +36,19 @@ export const LibraryScreen: React.FC = () => {
     [likedTrackIds]
   );
 
-  // Collections for Hindi and Others
+  // Collections imported from MyInstants India
+  const indiaTrendingCollection = useMemo(
+    () => MOCK_COLLECTIONS.find((c) => c.id === 'col_india_trending') || MOCK_COLLECTIONS[0],
+    []
+  );
+
   const hindiCollection = useMemo(
-    () => MOCK_COLLECTIONS.find((c) => c.id === 'col_hindi') || MOCK_COLLECTIONS[0],
+    () => MOCK_COLLECTIONS.find((c) => c.id === 'col_hindi') || MOCK_COLLECTIONS[1],
     []
   );
 
   const othersCollection = useMemo(
-    () => MOCK_COLLECTIONS.find((c) => c.id === 'col_others') || MOCK_COLLECTIONS[1],
+    () => MOCK_COLLECTIONS.find((c) => c.id === 'col_others') || MOCK_COLLECTIONS[2],
     []
   );
 
@@ -92,9 +103,22 @@ export const LibraryScreen: React.FC = () => {
         ),
       },
       {
+        id: indiaTrendingCollection.id,
+        title: indiaTrendingCollection.name,
+        subtitle: `${allTracks.length} tracks`,
+        trackIds: allTracks.map((t) => t.id),
+        thumbnail: (
+          <img
+            src={indiaTrendingCollection.imageUrl || 'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&auto=format&fit=crop&q=80'}
+            alt={indiaTrendingCollection.name}
+            className="w-full h-full object-cover"
+          />
+        ),
+      },
+      {
         id: hindiCollection.id,
         title: 'Hindi',
-        subtitle: '59 tracks',
+        subtitle: `${hindiCollection.trackIds.length} tracks`,
         trackIds: hindiCollection.trackIds,
         thumbnail: (
           <img
@@ -107,7 +131,7 @@ export const LibraryScreen: React.FC = () => {
       {
         id: othersCollection.id,
         title: 'Others',
-        subtitle: '34 tracks',
+        subtitle: `${othersCollection.trackIds.length} tracks`,
         trackIds: othersCollection.trackIds,
         thumbnail: (
           <img
@@ -141,7 +165,7 @@ export const LibraryScreen: React.FC = () => {
     }
 
     return items;
-  }, [likedTrackIds, hindiCollection, othersCollection, userPlaylists, sortAlpha]);
+  }, [likedTrackIds, indiaTrendingCollection, hindiCollection, othersCollection, userPlaylists, sortAlpha, allTracks]);
 
   // Filtered by search query if search is open
   const filteredItems = useMemo(() => {
@@ -170,7 +194,7 @@ export const LibraryScreen: React.FC = () => {
     const tracksToPlay = item.id === 'liked'
       ? likedTracks
       : item.trackIds
-          .map((id) => MOCK_TRACKS.find((t) => t.id === id))
+          .map((id) => allTracks.find((t) => t.id === id))
           .filter((t): t is typeof MOCK_TRACKS[0] => t !== undefined);
 
     if (tracksToPlay.length > 0) {
