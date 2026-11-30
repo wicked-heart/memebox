@@ -34,3 +34,6 @@ android/app/build/
 android/build/
 android/.gradle/
 android/local.properties
+
+# Meme images (kept locally, excluded from repo)
+public/images/
